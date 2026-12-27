@@ -1,0 +1,10 @@
+L 0x9000 cargador Copia el lector a 0xF000 y salta a el
+C 0x9000 nadie debe interrumpir mientras se copia
+C 0x9001 detras de este trozo va el lector
+C 0x9004 su sitio, por encima del juego
+C 0x9007 768 bytes
+C 0x900a el lector, a su sitio
+C 0x900c el codigo de ret
+C 0x900e el gancho de la interrupcion, vacio
+C 0x9011 al lector
+D 0x9014 0x9020 hueco Doce ceros hasta el lector

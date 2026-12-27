@@ -1,0 +1,231 @@
+# las variables del juego: direccion y que guarda
+1b55 donde empieza cada decorado
+1be1 los dibujos de las losetas
+23e1 los colores de las losetas
+2be1 los dibujos de las letras
+2fa1 los colores de las letras
+3361 las piezas de los decorados
+3f91 las figuras
+5e53 las losetas del montacargas
+5e63 las losetas de borrar el montacargas
+5eee la cifra de cada sala: sala, columna y fila
+5f16 la rutina de cada tipo
+5f74 el tamano de cada figura, en losetas
+5fd2 las fichas de las 85 salas
+6a0e la escalera: bit 0, puesta; bit 1, Goody la pisa; bit 2, sube o baja
+6a11 la X de la escalera
+6a12 la columna de la escalera
+6a13 la Y de la escalera
+6a14 la fila de la escalera
+6a17 los dibujos de las herramientas para el marcador
+6a29 las ocho herramientas al empezar
+6a69 en que sala vale cada herramienta
+6a7a los ocho obstaculos al empezar
+6aaa donde se levanta Goody en cada sala
+6aba las jarras: sala, si queda, columna y fila
+6aeb las bolsas de dinero: sala, si queda, columna y fila
+6b11 salas con el sitio de entrada a la izquierda
+6b18 salas con el sitio de entrada a la derecha
+6b1b los topes de los montacargas, uno antes
+6b63 los cubos de basura: sala, fila y columna
+6b7f donde sale el helicoptero: sala y sitio
+9028 las rutinas de las ordenes de musica
+975b el silencio
+a5a6 el efecto de saltar con carrerilla
+a5b6 el efecto de dar a alguien
+a5fc el efecto de los pasos
+a615 el efecto de recoger
+a621 el efecto de la bomba al soltarla
+a634 el efecto de la bomba en el suelo
+a65a el efecto del helicoptero
+a66b el efecto de la tapa del cubo
+a6ac el efecto de la explosion
+a6c0 el efecto de saltar en el sitio
+abec la musica de morir
+abfe la alarma
+ac61 el mapa de losetas, una antes
+ac62 el mapa de losetas de la pantalla
+ac63 el mapa de losetas de la pantalla
+ada1 la fila 10 del mapa, una antes
+ada2 la fila 10 del mapa
+adc0 el final de la fila 10
+adc1 el final de la fila 10
+aea2 la fila 18 del mapa
+aea3 la fila 18 del mapa, una despues
+aea8 la fila 18 del mapa, desde el agua
+aea9 la fila 18 del mapa, desde el agua
+aebb el final del agua en la fila 18
+aec1 el final de la fila 18
+aec2 el final del mapa visible
+aee2 la primera herramienta que lleva
+aee3 la segunda herramienta que lleva
+aee4 la tercera herramienta que lleva
+aee5 la herramienta que tiene a mano
+aee6 si esta a salvo: bit 3, no le pasa nada; bit 5, detras de una columna
+aee7 la combinacion de la caja
+aef4 el mando: arriba, abajo, izquierda, derecha y disparo
+aef5 el mando de la vuelta anterior
+aef6 interrupciones que lleva el segundo
+aef7 1 se juega, 0 grabacion, 0xFF grabacion acabada
+aefa si ha pasado un segundo: bit 6
+aefb las vidas
+aefc el decorado de la sala
+aefd la sala
+aefe avisos de la musica: bit 7, suena
+af00 fichas que quedan por mover
+af02 la sala donde esta la escalera
+af04 segundos para gastar energia
+af05 la energia, de 0 a 22
+af06 como esta el jugador
+af07 la fuerza del ladrillo, de 0 a 60
+af0a el dinero, en centenares
+af0b lo que puede hacer Goody: bit 0, Goody no manda; bit 3, puede usar herramientas; bit 7, le llevan
+af0d cuanto lleva parado
+af0e los datos que se borran en cada sala
+af0f avisos de la sala: bit 4, obstaculo pintado; 5, ya ha entrado; 6, letrero puesto
+af10 loseta de la cifra, si ya esta pintada
+af11 columna del montacargas
+af12 fila del montacargas
+af13 la loseta que pisa Goody
+af16 el boton de la escalera: esta vuelta y la anterior
+af17 columna del tablon corredizo, con el sentido en el bit 7
+af18 vueltas que faltan para mover el montacargas o el tablon
+af19 gotas y latas en el aire
+af1a numero de dibujo del sprite siguiente
+af1b donde va el dibujo del sprite siguiente
+af1d donde van los atributos del sprite siguiente
+af1f sprites usados en este cuadro
+af20 fichas de losetas en este cuadro
+af21 fichas que quedan por dibujar
+af22 por donde va en la lista
+af24 ancho y alto que tenia la figura
+af26 columnas del rectangulo
+af27 columnas del rectangulo, por ocho
+af28 puntos que hay que correr la figura
+af29 donde se estampa
+af2b filas hasta la loseta siguiente
+af2c columna derecha del rectangulo
+af2d fila de abajo del rectangulo
+af2e filas del rectangulo
+af2f la Y en puntos
+af31 la X en puntos
+af33 dato de paso 1
+af34 la loseta de la derecha
+af35 dato de paso 2
+af36 la velocidad de subida
+af37 dato de paso 3
+af42 la semilla del azar
+af48 dato de paso 4
+af4a dato de paso 5
+af4c fila y columna del cursor
+af4d la fila del cursor
+af54 por donde va en la lista
+af56 ancho de la figura
+af58 alto de la figura
+af59 alto de la figura, en losetas
+af5a las rutinas propias de la sala
+af5c por donde va el paseo del titulo
+af60 la ficha de la sala
+af62 la ficha del jugador
+af63 avisos de borde del jugador
+af67 donde estaba el jugador
+af68 la fila donde estaba el jugador
+af6d la X del jugador
+af6e la columna del jugador
+af6f la Y del jugador
+af70 la fila del jugador
+af72 el dibujo del jugador
+af73 avisos de choque del jugador
+af75 el sentido del jugador
+af85 la ficha del ladrillo que tira
+af86 las fichas, menos la del jugador
+afa8 la primera ficha libre
+b106 un 0xFF que se escribe y no se lee
+b108 las doce cifras marcadas en la caja
+b116 la rueda que senala la mano, o 0xFF
+b117 la ultima loseta pisada
+b118 el tipo que se busca
+b119 cuadros para mover el agua
+b11a la herramienta que senala la mano, o 0xFF
+b11b columna y fila del cubo de basura
+b11d como va el montacargas: bit 6, en marcha; bit 7, sube
+b11e topes del montacargas de la sala
+b120 cuantas fichas hay en la lista
+b121 la lista de fichas
+b142 las cifras de un numero
+b148 por donde entro el jugador
+b153 el canal A
+b16c el canal B
+b185 el canal C
+b19e periodo del ruido, con el bit 7 si ha cambiado
+b19f la mezcla del PSG: registro 7
+b1a0 que canal se esta tocando
+b1b5 la pila del canal A
+b1bf la pila del canal B
+b1c9 la pila del canal C
+b1d3 lo que tapa la escalera
+b1ec las ocho herramientas, 8 bytes cada una
+b22d los ocho obstaculos, 6 bytes cada uno
+b246 si sigue cerrado el calabozo
+b25f el mapa anterior, y el sitio donde se montan las figuras
+b65f los atributos de los sprites
+b660 los atributos de los sprites
+b6de el mapa anterior, una antes
+b6df los dibujos de los sprites
+b6e0 los dibujos de los sprites
+b81e el tren en el mapa anterior, una antes
+b81f el tren, guardado
+b9ff el tren, guardado
+ba1f el tren, guardado
+f3eb el color del borde
+fd9f el gancho de la interrupcion
+fda0 el gancho de la interrupcion
+6bb0 donde sale el gorila: sala y sitio
+6bc5 donde sale el del gorro blanco: sala y sitio
+6be2 donde sale la rubia: sala y sitio
+6bf3 donde sale el policia: sala y sitio
+6c08 posturas de andar de los tres que persiguen
+6c0c posturas de andar del gorila
+6c10 las losetas de una puerta abierta del tren
+6d6c el paseo del titulo: posturas y velocidad
+6736 la ficha de la sala 63, un anden
+67bf la ficha de la sala 68, un anden
+6810 la ficha de la sala 71, un anden
+6ae9 las bolsas de dinero, dos antes
+5e73 las seis teclas
+5e80 Goody anda a la derecha
+5e81 Goody quieto, a la derecha
+5e85 Goody salta a la derecha
+5e87 posturas del salto a la derecha
+5e8a Goody se agacha a la derecha
+5e8f Goody tira a la derecha
+5e90 la postura de coger impulso, a la derecha
+5e94 Goody cae, a la derecha
+5e99 Goody muere, a la derecha
+5ea3 Goody sube la escalera
+5ea8 Goody se vuelve al frente, desde la derecha
+5ead Goody espera de frente, desde la derecha
+5eb2 Goody anda a la izquierda
+5eb3 Goody quieto, a la izquierda
+5eb7 Goody salta a la izquierda
+5eb9 posturas del salto a la izquierda
+5ebc Goody se agacha a la izquierda
+5ec1 Goody tira a la izquierda
+5ec2 la postura de coger impulso, a la izquierda
+5ec6 Goody cae, a la izquierda
+5ecb Goody muere, a la izquierda
+5ed0 Goody se electrocuta o se ahoga
+5ed5 Goody baja la escalera
+5eda Goody se vuelve al frente, desde la izquierda
+5edf Goody espera de frente, desde la izquierda
+5ee3 las losetas de cada costado de Goody
+9040 una envolvente que no hace nada
+98a3 el texto de las teclas
+9925 el texto de la caja vacia
+99c9 el texto CUIDADO NO FUNCIONA
+99e0 el texto del Poli Rodriguez
+9a65 las letras y dibujos del marcador
+9af2 el texto OPERA SOFT
+a452 las losetas de una barra a medio llenar
+a57f las teclas del truco
+a560 la mascara de media herramienta

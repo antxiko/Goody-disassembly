@@ -1,0 +1,99 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goody - commented disassembly</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+td audio{min-width:270px}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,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" alt="Goody">
+  <p class="claim">One thief, eight tools and a bank. Here is <b>the whole map, where the safe's twelve digits are and which tool opens each door</b>. And its secrets: <b>four keys that give lives for ever</b>, a digit that is drawn but is nowhere to be found and <b>the program Opera used to record its tapes</b>.</p>
+  <p class="ficha">Opera Soft - <b>1987</b> - <b>82</b> rooms and <b>12</b> digits - <b>tape</b> - <b>MSX</b>, 64 KB - Dump <b>6e5827da...</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>There are no screenshots from another emulator here.</b> Every picture comes from <b>the tape's own data</b> or from <b>running it</b> on an emulator of ours. Many scenes are reached by writing the room and Goody's position into memory.</p>
+<nav><a href="THE-GAME.html">The game</a><a href="THE-MAP.html">The map</a><a href="THE-DANGERS.html">The dangers</a><a href="THE-SOUND.html">The sound</a><a href="THE-TEXTS.html">The texts</a><span style="opacity:.35">|</span><a href="SECRETS-AND-BUGS.html">Secrets and bugs</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html">Under the hood</a><a href="es/" style="margin-left:auto;color:var(--oro)">En castellano</a></nav>
+<section id="numbers">
+  <h2>The tape in numbers</h2>
+  <div class="cifras"><div class="cifra"><b>100%</b><span>of the binary explained</span></div><div class="cifra"><b>798</b><span>routines and labels</span></div><div class="cifra"><b>100.0%</b><span>of the listing commented</span></div><div class="cifra"><b>14,138</b><span>bytes of code</span></div><div class="cifra"><b>35,526</b><span>bytes of data</span></div><div class="cifra"><b>0</b><span>bytes unidentified</span></div></div>
+</section>
+<section id="pages"><h2>What is inside</h2><div class="hall"><h3>The game</h3><ul><li><a href="THE-GAME.html">The game</a>: the keys, the shop, the ladder, the safe and the ending.</li><li><a href="THE-MAP.html">The map</a>: the 82 rooms, the twelve digits, the money and the doors.</li><li><a href="THE-DANGERS.html">The dangers</a>: the police, the thief, the blonde, the gorilla and the rest.</li><li><a href="THE-SOUND.html">The sound</a>: the music, twelve effects and four that never play.</li><li><a href="THE-TEXTS.html">The texts</a>: everything it writes, translated.</li></ul></div><div class="hall"><h3>Curiosities</h3><ul><li><a href="SECRETS-AND-BUGS.html">Secrets and bugs</a>: the cheat, the missing digit and Opera's tape recorder.</li></ul></div><div class="hall"><h3>Under the hood</h3><ul><li><a href="UNDER-THE-HOOD.html">Under the hood</a>: the tape and how the city is built.</li></ul></div></section>
+<footer><p>This is documentation and preservation work: the code and artwork still belong to their authors and to Opera Soft, and the tape image is not distributed.</p></footer>
