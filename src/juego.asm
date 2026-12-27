@@ -2196,7 +2196,7 @@ paso_del_paseo_2:
 	ld b,(iy+002h)		;6de2   ; ultima postura
 	call anda_en_el_paseo		;6de5   ; mueve a los del tipo A hacia la izquierda, hasta que salen
 	bit 4,(ix+000h)		;6de8   ; para borrar?
-	jr nz,paseo_titulo_1		;6dec   ; no: atras, a 0x6D7F: por donde va el paseo del titulo
+	jr nz,paseo_titulo_1		;6dec   ; si: atras, a 0x6D7F: por donde va el paseo del titulo
 	ld bc,00bb8h		;6dee   ; vueltas de espera: 0x0BB8
 	call espera_bc		;6df1   ; cuenta BC hasta cero
 	call tecla_espacio		;6df4   ; fila 8, el espacio
@@ -2260,7 +2260,7 @@ mueve_a_goody:		; Lee el mando y mueve a Goody
 	bit 1,(ix+001h)		;6e6f   ; muerto?
 	call nz,muriendose		;6e73   ; la postura de muerto, hasta que acaba
 	bit 0,(ix+011h)		;6e76   ; le han dado?
-	jp nz,cae_al_agua		;6e7a   ; no: le han dado o ha caido al agua
+	jp nz,cae_al_agua		;6e7a   ; si: le han dado o ha caido al agua
 	bit 2,(ix+011h)		;6e7d   ; tira?
 	call nz,sigue_tirando		;6e81   ; goody esta tirando el ladrillo
 	call suelta_ladrillo		;6e84   ; al soltar el disparo tira el ladrillo
@@ -2278,7 +2278,7 @@ mueve_a_goody_1:
 	jr nz,mueve_a_goody_3		;6ea3   ; no: adelante, a 0x6EBA: cuanto lleva parado
 	ld hl,05ea8h		;6ea5   ; Goody se vuelve al frente, desde la derecha
 	bit 7,(ix+013h)		;6ea8   ; hacia la izquierda?
-	jr z,mueve_a_goody_2		;6eac   ; si: adelante, a 0x6EB1: de la tabla HL
+	jr z,mueve_a_goody_2		;6eac   ; no: adelante, a 0x6EB1: de la tabla HL
 	ld hl,05edah		;6eae   ; Goody se vuelve al frente, desde la izquierda
 mueve_a_goody_2:
 	call lee_postura		;6eb1   ; de la tabla HL
@@ -2305,7 +2305,7 @@ mueve_a_goody_4:
 	ld a,(0aef4h)		;6edf   ; el mando: arriba, abajo, izquierda, derecha y disparo
 	ld hl,06a0eh		;6ee2   ; la escalera
 	bit 1,(hl)		;6ee5   ; Goody la toca?
-	jr z,mueve_a_goody_5		;6ee7   ; si: adelante, a 0x6EF3: el mando
+	jr z,mueve_a_goody_5		;6ee7   ; no: adelante, a 0x6EF3: el mando
 	cp 020h		;6ee9   ; el mando: solo la tecla de la escalera?
 	call z,quita_escalera		;6eeb   ; recoge la escalera
 	and 003h		;6eee   ; A: solo los bits de 3
@@ -2317,7 +2317,7 @@ mueve_a_goody_5:
 	ex af,af'			;6efb   ; guarda A en el otro juego: lo que puede hacer Goody
 	ld a,(0af0bh)		;6efc   ; lo que puede hacer Goody
 	bit 7,a		;6eff   ; se lo llevan?
-	jr nz,mueve_a_goody_6		;6f01   ; no: adelante, a 0x6F0E: sin mando
+	jr nz,mueve_a_goody_6		;6f01   ; si: adelante, a 0x6F0E: sin mando
 	ex af,af'			;6f03   ; recupera el A guardado: un paso a la izquierda
 	bit 2,a		;6f04   ; bit 2 de A?
 	call nz,anda_izquierda		;6f06   ; un paso a la izquierda
@@ -2339,7 +2339,7 @@ se_cae:		; Goody cae si no pisa suelo
 	ret nz			;6f23   ; si: sale de se_cae
 	ld hl,05e94h		;6f24   ; la postura de caer
 	bit 7,(ix+013h)		;6f27   ; hacia la izquierda?
-	jr z,se_cae_1		;6f2b   ; si: adelante, a 0x6F30: de la tabla HL
+	jr z,se_cae_1		;6f2b   ; no: adelante, a 0x6F30: de la tabla HL
 	ld hl,05ec6h		;6f2d   ; hacia la izquierda
 se_cae_1:
 	call lee_postura		;6f30   ; de la tabla HL
@@ -2350,7 +2350,7 @@ se_cae_1:
 	ld a,(ix+011h)		;6f3d   ; suelo, paredes y salto
 	or (ix+001h)		;6f40   ; que bordes toca
 	bit 7,(ix+013h)		;6f43   ; hacia la izquierda?
-	jr nz,se_cae_2		;6f47   ; no: adelante, a 0x6F58: velocidad en X:
+	jr nz,se_cae_2		;6f47   ; si: adelante, a 0x6F58: velocidad en X:
 	bit 5,a		;6f49   ; pared a la derecha?
 	ret z			;6f4b   ; sale de se_cae si es cero
 	ld (ix+013h),001h		;6f4c   ; velocidad en X: 1
@@ -2367,11 +2367,11 @@ se_cae_2:
 pose_salto:		; La postura del salto
 	ld hl,05e87h		;6f67   ; posturas del salto a la derecha
 	bit 7,(ix+013h)		;6f6a   ; hacia la izquierda?
-	jr z,pose_salto_1		;6f6e   ; si: adelante, a 0x6F73: sube o baja
+	jr z,pose_salto_1		;6f6e   ; no: adelante, a 0x6F73: sube o baja
 	ld hl,05eb9h		;6f70   ; posturas del salto a la izquierda
 pose_salto_1:
 	bit 7,(ix+014h)		;6f73   ; sube o baja?
-	jr z,pose_salto_2		;6f77   ; si: adelante, a 0x6F7A: la postura
+	jr z,pose_salto_2		;6f77   ; no: adelante, a 0x6F7A: la postura
 	dec hl			;6f79   ; una postura antes
 pose_salto_2:
 	ld a,(hl)			;6f7a   ; la postura
@@ -2417,11 +2417,11 @@ cae_al_agua_4:
 anda_derecha:		; Un paso a la derecha; sube solo un escalon
 	ld a,(0af06h)		;6fc4   ; como esta el jugador
 	bit 6,a		;6fc7   ; sobre el montacargas?
-	jr nz,anda_derecha_1		;6fc9   ; no: adelante, a 0x6FCF: pared a la derecha
+	jr nz,anda_derecha_1		;6fc9   ; si: adelante, a 0x6FCF: pared a la derecha
 	ld (ix+00dh),000h		;6fcb   ; Y, fraccion, a cero
 anda_derecha_1:
 	bit 5,(ix+011h)		;6fcf   ; pared a la derecha?
-	jr z,anda_derecha_3		;6fd3   ; si: adelante, a 0x7002: su cuenta
+	jr z,anda_derecha_3		;6fd3   ; no: adelante, a 0x7002: su cuenta
 	ld b,(ix+00eh)		;6fd5   ; Y, en losetas
 	ld c,(ix+00ch)		;6fd8   ; X, en losetas
 	inc c			;6fdb   ; X, en losetas + 1
@@ -2472,12 +2472,12 @@ anda_derecha_4:
 anda_izquierda:		; Un paso a la izquierda; sube solo un escalon
 	ld a,(0af06h)		;7034   ; como esta el jugador
 	bit 6,a		;7037   ; sobre el montacargas?
-	jr nz,anda_izquierda_1		;7039   ; no: adelante, a 0x703F: suelo, paredes y salto
+	jr nz,anda_izquierda_1		;7039   ; si: adelante, a 0x703F: suelo, paredes y salto
 	ld (ix+00dh),000h		;703b   ; Y, fraccion, a cero
 anda_izquierda_1:
 	ld a,(ix+011h)		;703f   ; suelo, paredes y salto
 	bit 4,a		;7042   ; pared a la izquierda?
-	jr z,anda_izquierda_3		;7044   ; si: adelante, a 0x706F: su cuenta
+	jr z,anda_izquierda_3		;7044   ; no: adelante, a 0x706F: su cuenta
 	ld b,(ix+00eh)		;7046   ; Y, en losetas
 	ld c,(ix+00ch)		;7049   ; X, en losetas
 	dec c			;704c   ; X, en losetas - 1
@@ -2527,10 +2527,10 @@ sigue_el_salto:		; Un paso del salto que ya ha empezado
 	ret z			;70a2   ; sale de sigue_el_salto si es igual (el decorado de la sala)
 	pop hl			;70a3   ; saca HL, que se guardo antes de llegar aqui
 	bit 0,(ix+011h)		;70a4   ; le han dado?
-	jp nz,cae_al_agua		;70a8   ; no: le han dado o ha caido al agua
+	jp nz,cae_al_agua		;70a8   ; si: le han dado o ha caido al agua
 salta:		; El salto: gasta la carrerilla
 	bit 3,(ix+001h)		;70ab   ; saltando?
-	jr nz,salta_5		;70af   ; no: adelante, a 0x7102: ocho pasos en el sitio
+	jr nz,salta_5		;70af   ; si: adelante, a 0x7102: ocho pasos en el sitio
 	ld a,(ix+002h)		;70b1   ; lleva carrerilla?
 	or a			;70b4   ; lleva carrerilla: es cero?
 	jr nz,salta_2		;70b5   ; no: adelante, a 0x70C3: un paso menos de carrerilla
@@ -2550,7 +2550,7 @@ salta_2:
 	bit 7,a		;70d3   ; da en el techo
 	jr nz,salta_1		;70d5   ; no: atras, a 0x70B7: su cuenta
 	bit 7,(ix+013h)		;70d7   ; hacia la izquierda?
-	jr nz,salta_3		;70db   ; no: adelante, a 0x70EC: suelo, paredes y salto
+	jr nz,salta_3		;70db   ; si: adelante, a 0x70EC: suelo, paredes y salto
 	ld a,(ix+011h)		;70dd   ; suelo, paredes y salto
 	or (ix+001h)		;70e0   ; que bordes toca
 	bit 5,a		;70e3   ; da en la pared
@@ -2561,7 +2561,7 @@ salta_3:
 	ld a,(ix+011h)		;70ec   ; suelo, paredes y salto
 	or (ix+001h)		;70ef   ; que bordes toca
 	bit 4,a		;70f2   ; pared a la izquierda?
-	jr nz,salta_1		;70f4   ; no: atras, a 0x70B7: su cuenta
+	jr nz,salta_1		;70f4   ; si: atras, a 0x70B7: su cuenta
 	ld hl,05eb7h		;70f6   ; Goody salta a la izquierda
 salta_4:
 	call lee_postura		;70f9   ; de la tabla HL
@@ -2578,7 +2578,7 @@ sigue_tirando:		; Goody esta tirando el ladrillo
 tira_ladrillo:		; Acaba de tirar el ladrillo
 	ld hl,05e8fh		;7110   ; Goody tira a la derecha
 	bit 7,(ix+013h)		;7113   ; hacia la izquierda?
-	jr z,tira_ladrillo_1		;7117   ; si: adelante, a 0x711C: de la tabla HL
+	jr z,tira_ladrillo_1		;7117   ; no: adelante, a 0x711C: de la tabla HL
 	ld hl,05ec1h		;7119   ; Goody tira a la izquierda
 tira_ladrillo_1:
 	call lee_postura		;711c   ; de la tabla HL
@@ -2597,7 +2597,7 @@ empieza_salto:		; Arriba: salta, a lo largo si lleva carrerilla
 	pop bc			;713a   ; saca BC, que se guardo antes de llegar aqui
 	ld hl,05e85h		;713b   ; la postura de saltar
 	bit 7,(ix+013h)		;713e   ; hacia la izquierda?
-	jr z,empieza_salto_1		;7142   ; si: adelante, a 0x7147: de la tabla HL
+	jr z,empieza_salto_1		;7142   ; no: adelante, a 0x7147: de la tabla HL
 	ld hl,05eb7h		;7144   ; Goody salta a la izquierda
 empieza_salto_1:
 	call lee_postura		;7147   ; de la tabla HL
@@ -2614,21 +2614,21 @@ empieza_salto_2:
 	ret c			;7162   ; sale de empieza_salto si hay acarreo: sin ella, da un salto en el sitio
 	ld c,001h		;7163   ; 1, para mira hacia donde iba
 	bit 7,(ix+013h)		;7165   ; hacia la izquierda?
-	jr z,empieza_salto_3		;7169   ; si: adelante, a 0x716D: mira hacia donde iba
+	jr z,empieza_salto_3		;7169   ; no: adelante, a 0x716D: mira hacia donde iba
 	ld c,0ffh		;716b   ; 0xFF, para mira hacia donde iba
 empieza_salto_3:
 	ld (ix+013h),c		;716d   ; mira hacia donde iba
 	set 3,(ix+001h)		;7170   ; en el sitio
 	ld (ix+012h),008h		;7174   ; ocho pasos
 	bit 7,(ix+011h)		;7178   ; pared encima?
-	jr nz,empieza_salto_4		;717c   ; no: adelante, a 0x7199: el efecto de saltar en el sitio
+	jr nz,empieza_salto_4		;717c   ; si: adelante, a 0x7199: el efecto de saltar en el sitio
 	bit 7,(ix+001h)		;717e   ; arriba del todo?
-	jr nz,empieza_salto_4		;7182   ; no: adelante, a 0x7199: el efecto de saltar en el sitio
+	jr nz,empieza_salto_4		;7182   ; si: adelante, a 0x7199: el efecto de saltar en el sitio
 	dec (ix+00eh)		;7184   ; Y, en losetas, uno menos
 	dec (ix+00eh)		;7187   ; Y, en losetas, uno menos
 	call mira_paredes		;718a   ; bits 4 y 5
 	bit 7,(ix+011h)		;718d   ; pared encima?
-	jr z,empieza_salto_4		;7191   ; si: adelante, a 0x7199: el efecto de saltar en el sitio
+	jr z,empieza_salto_4		;7191   ; no: adelante, a 0x7199: el efecto de saltar en el sitio
 	inc (ix+00eh)		;7193   ; Y, en losetas, uno mas
 	inc (ix+00eh)		;7196   ; Y, en losetas, uno mas
 empieza_salto_4:
@@ -2644,7 +2644,7 @@ se_agacha:		; Abajo, sin escalera
 se_agacha_ya:		; La postura de agacharse
 	ld hl,05e8ah		;71ab   ; Goody se agacha a la derecha
 	bit 7,(ix+013h)		;71ae   ; hacia la izquierda?
-	jr z,se_agacha_ya_1		;71b2   ; si: adelante, a 0x71B7: de la tabla HL
+	jr z,se_agacha_ya_1		;71b2   ; no: adelante, a 0x71B7: de la tabla HL
 	ld hl,05ebch		;71b4   ; Goody se agacha a la izquierda
 se_agacha_ya_1:
 	call lee_postura		;71b7   ; de la tabla HL
@@ -2654,7 +2654,7 @@ quieto:		; Sin mando: Goody espera, y al cabo de un rato mira al frente
 	bit 2,a		;71c0   ; en el aire?
 	ret nz			;71c2   ; sale de quieto si no es cero: como esta el jugador
 	bit 6,a		;71c3   ; sobre el montacargas?
-	jr nz,quieto_1		;71c5   ; no: adelante, a 0x71CC: su cuenta
+	jr nz,quieto_1		;71c5   ; si: adelante, a 0x71CC: su cuenta
 	ld a,000h		;71c7   ; 0, para Y, fraccion
 	ld (ix+00dh),a		;71c9   ; guarda Y, fraccion
 quieto_1:
@@ -2662,7 +2662,7 @@ quieto_1:
 	ld (ix+002h),a		;71cd   ; guarda su cuenta
 	ld a,(06a0eh)		;71d0   ; la escalera
 	bit 1,a		;71d3   ; Goody la toca?
-	jr nz,quieto_5		;71d5   ; no: adelante, a 0x721E: hacia donde mira
+	jr nz,quieto_5		;71d5   ; si: adelante, a 0x721E: hacia donde mira
 	ld a,(0af13h)		;71d7   ; la loseta que pisa Goody
 	or a			;71da   ; la loseta que pisa Goody: es cero?
 	jr z,quieto_5		;71db   ; si: adelante, a 0x721E: hacia donde mira
@@ -2679,7 +2679,7 @@ quieto_1:
 	ld (0af0dh),a		;71f1   ; guarda cuanto lleva parado
 	ld hl,05ea8h		;71f4   ; la postura de caer
 	bit 7,(ix+013h)		;71f7   ; hacia la izquierda?
-	jr z,quieto_2		;71fb   ; si: adelante, a 0x7200: de la tabla HL
+	jr z,quieto_2		;71fb   ; no: adelante, a 0x7200: de la tabla HL
 	ld hl,05edah		;71fd   ; hacia la izquierda
 quieto_2:
 	call lee_postura		;7200   ; de la tabla HL
@@ -2690,7 +2690,7 @@ quieto_2:
 quieto_3:
 	ld hl,05eadh		;720c   ; Goody espera de frente, desde la derecha
 	bit 7,(ix+013h)		;720f   ; hacia la izquierda?
-	jr z,quieto_4		;7213   ; si: adelante, a 0x7218: de la tabla HL
+	jr z,quieto_4		;7213   ; no: adelante, a 0x7218: de la tabla HL
 	ld hl,05edfh		;7215   ; Goody espera de frente, desde la izquierda
 quieto_4:
 	call lee_postura		;7218   ; de la tabla HL
@@ -2749,7 +2749,7 @@ pierde_vida:		; Una vida menos y a la entrada de la sala; sin vidas, al titulo
 	ret			;727c   ; fin de pierde_vida
 muriendose:		; La postura de muerto, hasta que acaba
 	bit 6,(ix+011h)		;727d   ; suelo debajo?
-	jr nz,muriendose_1		;7281   ; no: adelante, a 0x728B: le han dado
+	jr nz,muriendose_1		;7281   ; si: adelante, a 0x728B: le han dado
 	pop hl			;7283   ; saca HL, que se guardo antes de llegar aqui
 	ld (ix+014h),07fh		;7284   ; velocidad en Y: 0x7F
 	jp avanza		;7288   ; suma las dos velocidades a la posicion
@@ -2759,7 +2759,7 @@ muriendose_1:
 	pop hl			;7290   ; saca HL, que se guardo antes de llegar aqui
 	ld hl,05e99h		;7291   ; Goody muere, a la derecha
 	bit 7,(ix+013h)		;7294   ; hacia la izquierda?
-	jr z,muriendose_2		;7298   ; si: adelante, a 0x729D: de la tabla HL
+	jr z,muriendose_2		;7298   ; no: adelante, a 0x729D: de la tabla HL
 	ld hl,05ecbh		;729a   ; Goody muere, a la izquierda
 muriendose_2:
 	call lee_postura		;729d   ; de la tabla HL
@@ -2803,7 +2803,7 @@ suelta_ladrillo:		; Al soltar el disparo tira el ladrillo
 	set 2,(ix+011h)		;72e3   ; pone la marca: tira
 	ld hl,05e90h		;72e7   ; la postura de coger impulso, a la derecha
 	bit 7,(ix+013h)		;72ea   ; hacia la izquierda?
-	jr z,suelta_ladrillo_1		;72ee   ; si: adelante, a 0x72F3: postura
+	jr z,suelta_ladrillo_1		;72ee   ; no: adelante, a 0x72F3: postura
 	ld hl,05ec2h		;72f0   ; a la izquierda, la otra postura
 suelta_ladrillo_1:
 	ld a,(hl)			;72f3   ; lee la postura de coger impulso, a la izquierda
@@ -2913,7 +2913,7 @@ mira_bordes:		; Los cuatro bordes de la pantalla
 	ret			;73b9   ; fin de mira_bordes
 marca_borde:		; Pone el bit del borde que toca
 	bit 7,a		;73ba   ; bit 7 de A?
-	jr nz,borde_arriba		;73bc   ; no: bit 7
+	jr nz,borde_arriba		;73bc   ; si: bit 7
 	ld a,(0af06h)		;73be   ; como esta el jugador
 	bit 6,a		;73c1   ; sobre el montacargas?
 	ret z			;73c3   ; sale de marca_borde si es cero: como esta el jugador
@@ -3051,11 +3051,11 @@ cambia_de_sala:		; Si Goody toca un borde, entra en la sala de ese lado
 	ret z			;74bc   ; sale de cambia_de_sala si es cero: que bordes toca
 	ld iy,(0af60h)		;74bd   ; la ficha de la sala
 	bit 7,a		;74c1   ; arriba del todo?
-	jr nz,cambia_de_sala_4		;74c3   ; no: adelante, a 0x74FF: Y, en losetas
+	jr nz,cambia_de_sala_4		;74c3   ; si: adelante, a 0x74FF: Y, en losetas
 	bit 6,a		;74c5   ; abajo del todo?
-	jr nz,cambia_de_sala_7		;74c7   ; no: adelante, a 0x752C: como esta el jugador
+	jr nz,cambia_de_sala_7		;74c7   ; si: adelante, a 0x752C: como esta el jugador
 	bit 5,a		;74c9   ; a la derecha del todo?
-	jr nz,cambia_de_sala_2		;74cb   ; no: adelante, a 0x74E6: Z si va hacia la derecha
+	jr nz,cambia_de_sala_2		;74cb   ; si: adelante, a 0x74E6: Z si va hacia la derecha
 	call mira_izquierda		;74cd   ; no Z si va hacia la izquierda
 	ret z			;74d0   ; sale de cambia_de_sala si mira_izquierda vuelve con Z
 	ld a,(iy+000h)		;74d1   ; la sala de ese lado
@@ -3083,13 +3083,13 @@ cambia_de_sala_3:
 cambia_de_sala_4:
 	ld a,(ix+00eh)		;74ff   ; Y, en losetas
 	bit 7,a		;7502   ; bit 7 de Y, en losetas?
-	jr nz,cambia_de_sala_6		;7504   ; no: adelante, a 0x7519: la sala de arriba
+	jr nz,cambia_de_sala_6		;7504   ; si: adelante, a 0x7519: la sala de arriba
 	ld a,(0af06h)		;7506   ; como esta el jugador
 	bit 6,a		;7509   ; sobre el montacargas?
-	jr z,cambia_de_sala_5		;750b   ; si: adelante, a 0x7514: hacia arriba
+	jr z,cambia_de_sala_5		;750b   ; no: adelante, a 0x7514: hacia arriba
 	ld a,(0b11dh)		;750d   ; como va el montacargas
 	bit 7,a		;7510   ; sube?
-	jr nz,cambia_de_sala_6		;7512   ; no: adelante, a 0x7519: la sala de arriba
+	jr nz,cambia_de_sala_6		;7512   ; si: adelante, a 0x7519: la sala de arriba
 cambia_de_sala_5:
 	bit 7,(ix+014h)		;7514   ; hacia arriba?
 	ret z			;7518   ; no: sale de cambia_de_sala
@@ -3104,10 +3104,10 @@ cambia_de_sala_6:
 cambia_de_sala_7:
 	ld a,(0af06h)		;752c   ; como esta el jugador
 	bit 6,a		;752f   ; sobre el montacargas?
-	jr z,cambia_de_sala_8		;7531   ; si: adelante, a 0x753A: hacia arriba
+	jr z,cambia_de_sala_8		;7531   ; no: adelante, a 0x753A: hacia arriba
 	ld a,(0b11dh)		;7533   ; como va el montacargas
 	bit 7,a		;7536   ; sube?
-	jr z,cambia_de_sala_9		;7538   ; si: adelante, a 0x753F: la sala de ese lado
+	jr z,cambia_de_sala_9		;7538   ; no: adelante, a 0x753F: la sala de ese lado
 cambia_de_sala_8:
 	bit 7,(ix+014h)		;753a   ; hacia arriba?
 	ret nz			;753e   ; si: sale de cambia_de_sala
@@ -3152,7 +3152,7 @@ mira_izquierda:		; No Z si va hacia la izquierda
 mira_izquierda_1:
 	ld a,(0aef4h)		;7597   ; el mando: arriba, abajo, izquierda, derecha y disparo
 	bit 3,a		;759a   ; derecha?
-	jr nz,mira_izquierda_2		;759c   ; no: adelante, a 0x75A5
+	jr nz,mira_izquierda_2		;759c   ; si: adelante, a 0x75A5
 	set 7,a		;759e   ; pone el bit 7 del mando
 	ld (0af75h),a		;75a0   ; guarda el sentido del jugador
 	or a			;75a3   ; sin acarreo; Z si A es cero
@@ -3167,7 +3167,7 @@ pon_escalera:		; Pone la escalera donde esta Goody
 	ld hl,0af16h		;75ad   ; el boton de la escalera: esta vuelta y la anterior
 	set 0,(hl)		;75b0   ; pone: apretado ahora
 	bit 1,(hl)		;75b2   ; apretado en la vuelta anterior?
-	jr nz,pon_escalera_2		;75b4   ; no: adelante, a 0x7607
+	jr nz,pon_escalera_2		;75b4   ; si: adelante, a 0x7607
 	ld hl,0af06h		;75b6   ; como esta el jugador
 	bit 6,(hl)		;75b9   ; sobre el montacargas?
 	ret nz			;75bb   ; sale de pon_escalera si no es cero: como esta el jugador
@@ -3186,11 +3186,11 @@ pon_escalera:		; Pone la escalera donde esta Goody
 	jr c,pon_escalera_3		;75d2   ; si: adelante, a 0x7609: el mando
 	ld a,(06a0eh)		;75d4   ; la escalera
 	bit 0,a		;75d7   ; puesta?
-	jr nz,pon_escalera_3		;75d9   ; no: adelante, a 0x7609: el mando
+	jr nz,pon_escalera_3		;75d9   ; si: adelante, a 0x7609: el mando
 	ld hl,(0af6dh)		;75db   ; la X del jugador
 	ld (06a11h),hl		;75de   ; guarda la X de la escalera
 	bit 7,(ix+013h)		;75e1   ; hacia la izquierda?
-	jr nz,pon_escalera_1		;75e5   ; no: adelante, a 0x75EB: la Y de la escalera
+	jr nz,pon_escalera_1		;75e5   ; si: adelante, a 0x75EB: la Y de la escalera
 	inc h			;75e7   ; la X del jugador, byte alto + 1
 	ld (06a11h),hl		;75e8   ; guarda la X de la escalera
 pon_escalera_1:
@@ -3218,7 +3218,7 @@ quita_escalera:		; Recoge la escalera
 	ld hl,0af16h		;760e   ; el boton de la escalera: esta vuelta y la anterior
 	set 0,(hl)		;7611   ; pone: apretado ahora
 	bit 1,(hl)		;7613   ; apretado en la vuelta anterior?
-	jr nz,pon_escalera_2		;7615   ; no: atras, a 0x7607
+	jr nz,pon_escalera_2		;7615   ; si: atras, a 0x7607
 	ld a,(06a0eh)		;7617   ; la escalera
 	bit 1,a		;761a   ; Goody la toca?
 	ret z			;761c   ; sale de quita_escalera si es cero: la escalera
@@ -3267,7 +3267,7 @@ sube_por_escalera:		; Sube y baja por la escalera
 	res 2,(hl)		;7662   ; quita: sube o baja
 	ld a,(0aef4h)		;7664   ; el mando: arriba, abajo, izquierda, derecha y disparo
 	bit 1,a		;7667   ; abajo?
-	jr nz,sube_por_escalera_2		;7669   ; no: adelante, a 0x769A: la loseta que pisa Goody
+	jr nz,sube_por_escalera_2		;7669   ; si: adelante, a 0x769A: la loseta que pisa Goody
 	bit 0,a		;766b   ; arriba?
 	ret z			;766d   ; sale de sube_por_escalera si es cero
 	ld b,(ix+00eh)		;766e   ; Y, en losetas
@@ -3900,7 +3900,7 @@ busca_hueco_todas:		; Una ficha libre de las A que hay
 	ld b,00ah		;7a6f   ; 10 vueltas
 busca_hueco_todas_1:
 	bit 7,(ix+000h)		;7a71   ; viva?
-	jr z,busca_hueco_todas_2		;7a75   ; si: adelante, a 0x7A7D: cuantas fichas hay en la lista
+	jr z,busca_hueco_todas_2		;7a75   ; no: adelante, a 0x7A7D: cuantas fichas hay en la lista
 	add ix,de		;7a77   ; la siguiente
 	djnz busca_hueco_todas_1		;7a79   ; repite desde 0x7A71, 10 vueltas: viva
 	scf			;7a7b   ; todas ocupadas
@@ -4102,7 +4102,7 @@ busca_tipo:		; IY, la primera ficha del tipo A; acarreo si no hay
 	ld iy,0af62h		;7be4   ; la ficha del jugador
 busca_tipo_1:
 	bit 7,(iy+000h)		;7be8   ; viva?
-	jr z,busca_tipo_2		;7bec   ; si: adelante, a 0x7BF3: la siguiente
+	jr z,busca_tipo_2		;7bec   ; no: adelante, a 0x7BF3: la siguiente
 	cp (iy+00fh)		;7bee   ; es de ese tipo?
 	jr z,busca_tipo_3		;7bf1   ; si: adelante, a 0x7BFB
 busca_tipo_2:
@@ -4125,7 +4125,7 @@ busca_marca:		; IY, la ficha que lleva A en +0x12
 	ld iy,0af62h		;7c06   ; la ficha del jugador
 busca_marca_1:
 	bit 7,(iy+000h)		;7c0a   ; viva?
-	jr z,busca_marca_2		;7c0e   ; si: adelante, a 0x7C15: la siguiente
+	jr z,busca_marca_2		;7c0e   ; no: adelante, a 0x7C15: la siguiente
 	cp (iy+00fh)		;7c10   ; es de ese tipo?
 	jr z,busca_marca_3		;7c13   ; si: adelante, a 0x7C1D: dato de paso 4
 busca_marca_2:
@@ -4153,7 +4153,7 @@ busca_rotulo:		; IY, el rotulo que lleva C en la cuenta de su objeto
 	ld iy,0af62h		;7c34   ; la ficha del jugador
 busca_rotulo_1:
 	bit 7,(iy+000h)		;7c38   ; viva?
-	jr z,busca_rotulo_2		;7c3c   ; si: adelante, a 0x7C51: la siguiente
+	jr z,busca_rotulo_2		;7c3c   ; no: adelante, a 0x7C51: la siguiente
 	cp (iy+00fh)		;7c3e   ; tipo
 	jr nz,busca_rotulo_2		;7c41   ; no: adelante, a 0x7C51: la siguiente
 	ld (0af48h),a		;7c43   ; guarda dato de paso 4
@@ -4306,9 +4306,9 @@ t_rata_2:
 	ret			;7d65   ; fin de t_rata
 t_rata_3:
 	bit 2,(ix+001h)		;7d66   ; en el segundo paso?
-	jr nz,t_rata_6		;7d6a   ; no: adelante, a 0x7DA0: suelo, paredes y salto
+	jr nz,t_rata_6		;7d6a   ; si: adelante, a 0x7DA0: suelo, paredes y salto
 	bit 3,(ix+001h)		;7d6c   ; saltando?
-	jr nz,t_rata_4		;7d70   ; no: adelante, a 0x7D84: suelo debajo
+	jr nz,t_rata_4		;7d70   ; si: adelante, a 0x7D84: suelo debajo
 	set 3,(ix+001h)		;7d72   ; pone la marca: saltando
 	ld (ix+013h),000h		;7d76   ; velocidad en X, a cero
 	ld (ix+014h),040h		;7d7a   ; velocidad en Y: 0x40
@@ -4316,7 +4316,7 @@ t_rata_3:
 	call pinta_tapa		;7d81   ; pinta la tapa del cubo de basura, abierta o cerrada
 t_rata_4:
 	bit 6,(ix+011h)		;7d84   ; suelo debajo?
-	jp z,avanza		;7d88   ; si: suma las dos velocidades a la posicion
+	jp z,avanza		;7d88   ; no: suma las dos velocidades a la posicion
 	set 2,(ix+001h)		;7d8b   ; pone la marca: en el segundo paso
 	ld (ix+014h),000h		;7d8f   ; velocidad en Y, a cero
 	call distancia_x		;7d93   ; columnas hasta el jugador
@@ -4336,7 +4336,7 @@ t_rata_6:
 t_rata_7:
 	ld bc,00302h		;7daf   ; ultima postura 3, primera postura 2
 	bit 7,(ix+013h)		;7db2   ; hacia la izquierda?
-	jr nz,t_rata_8		;7db6   ; no: adelante, a 0x7DBB: postura siguiente, de C a B, cada E pasos
+	jr nz,t_rata_8		;7db6   ; si: adelante, a 0x7DBB: postura siguiente, de C a B, cada E pasos
 	ld bc,00100h		;7db8   ; ultima postura 1, primera postura 0
 t_rata_8:
 	ld e,002h		;7dbb   ; cuadros por postura: 2
@@ -4417,7 +4417,7 @@ aparece_2:
 	ret			;7e63   ; fin de aparece
 t_policia:		; El policia: si coge a Goody se lo lleva, y una vida menos
 	bit 0,(ix+011h)		;7e64   ; le han dado?
-	jp z,paseante		;7e68   ; si: lo que comparten los cuatro
+	jp z,paseante		;7e68   ; no: lo que comparten los cuatro
 	ld a,(ix+002h)		;7e6b   ; su cuenta
 	cp 019h		;7e6e   ; su cuenta: 0x19?
 	jr nz,t_policia_1		;7e70   ; no: adelante, a 0x7E79: quita la marca: le han dado
@@ -4433,7 +4433,7 @@ t_policia_2:
 t_policia_3:
 	ld bc,00201h		;7e85   ; ultima postura 2, primera postura 1
 	bit 7,(ix+013h)		;7e88   ; hacia la izquierda?
-	jr z,t_policia_4		;7e8c   ; si: adelante, a 0x7E91: postura siguiente, de C a B, cada E pasos
+	jr z,t_policia_4		;7e8c   ; no: adelante, a 0x7E91: postura siguiente, de C a B, cada E pasos
 	ld bc,00504h		;7e8e   ; ultima postura 5, primera postura 4
 t_policia_4:
 	ld e,004h		;7e91   ; cuadros por postura: 4
@@ -4444,9 +4444,9 @@ t_policia_4:
 	jp pon_efecto		;7e9d   ; efecto en el canal que este libre
 t_ladron:		; El del gorro blanco: le quita el dinero a Goody y lo tira
 	bit 0,(ix+011h)		;7ea0   ; le han dado?
-	jp z,paseante		;7ea4   ; si: lo que comparten los cuatro
+	jp z,paseante		;7ea4   ; no: lo que comparten los cuatro
 	bit 1,(ix+011h)		;7ea7   ; ya esta en ello?
-	jr nz,t_ladron_2		;7eab   ; no: adelante, a 0x7EDE: su cuenta
+	jr nz,t_ladron_2		;7eab   ; si: adelante, a 0x7EDE: su cuenta
 	ld a,(0af0ah)		;7ead   ; el dinero, en centenares
 	or a			;7eb0   ; el dinero, en centenares: es cero?
 	jr z,t_policia_2		;7eb1   ; si: atras, a 0x7E7C: quita la marca: le han dado
@@ -4482,7 +4482,7 @@ t_ladron_2:
 t_ladron_3:
 	ld bc,00201h		;7eef   ; ultima postura 2, primera postura 1
 	bit 7,(ix+013h)		;7ef2   ; hacia la izquierda?
-	jr z,t_ladron_4		;7ef6   ; si: adelante, a 0x7EFB: postura siguiente, de C a B, cada E pasos
+	jr z,t_ladron_4		;7ef6   ; no: adelante, a 0x7EFB: postura siguiente, de C a B, cada E pasos
 	ld bc,00504h		;7ef8   ; ultima postura 5, primera postura 4
 t_ladron_4:
 	ld e,004h		;7efb   ; cuadros por postura: 4
@@ -4500,15 +4500,15 @@ t_ladron_4:
 	ret			;7f1b   ; fin de t_ladron
 t_rubia:		; La rubia: arrastra a Goody y le quita energia
 	bit 0,(ix+011h)		;7f1c   ; le han dado?
-	jp z,paseante		;7f20   ; si: lo que comparten los cuatro
+	jp z,paseante		;7f20   ; no: lo que comparten los cuatro
 	bit 1,(ix+011h)		;7f23   ; ya esta en ello?
-	jr nz,t_rubia_2		;7f27   ; no: adelante, a 0x7F48: su cuenta
+	jr nz,t_rubia_2		;7f27   ; si: adelante, a 0x7F48: su cuenta
 	ld (ix+002h),00ah		;7f29   ; su cuenta: 0x0A
 	ld hl,0af0bh		;7f2d   ; lo que puede hacer Goody
 	set 7,(hl)		;7f30   ; pone: se lo llevan
 	ld bc,00202h		;7f32   ; posturas 0 a 6
 	bit 7,(ix+013h)		;7f35   ; hacia la izquierda?
-	jr z,t_rubia_1		;7f39   ; si: adelante, a 0x7F3E: postura siguiente, de C a B, cada E pasos
+	jr z,t_rubia_1		;7f39   ; no: adelante, a 0x7F3E: postura siguiente, de C a B, cada E pasos
 	ld bc,00505h		;7f3b   ; posturas 7 a 13
 t_rubia_1:
 	ld e,001h		;7f3e   ; cuadros por postura: 1
@@ -4536,7 +4536,7 @@ t_rubia_4:
 	ld hl,05eb9h		;7f6e   ; posturas del salto a la izquierda
 	ld c,040h		;7f71   ; 0x40, para velocidad en X
 	bit 7,(ix+013h)		;7f73   ; hacia la izquierda?
-	jr z,t_rubia_5		;7f77   ; si: adelante, a 0x7F7E: la ficha del jugador
+	jr z,t_rubia_5		;7f77   ; no: adelante, a 0x7F7E: la ficha del jugador
 	ld hl,05e87h		;7f79   ; posturas del salto a la derecha
 	ld c,0c0h		;7f7c   ; 0xC0, para velocidad en X
 t_rubia_5:
@@ -4558,7 +4558,7 @@ t_rubia_5:
 	ret			;7fa9   ; fin de t_rubia
 t_gorila:		; El gorila: coge a Goody y lo lleva a cuestas
 	bit 0,(ix+011h)		;7faa   ; le han dado?
-	jr z,paseante		;7fae   ; si: lo que comparten los cuatro
+	jr z,paseante		;7fae   ; no: lo que comparten los cuatro
 	ld a,(ix+002h)		;7fb0   ; su cuenta
 	cp 019h		;7fb3   ; su cuenta: 0x19?
 	jr nz,t_gorila_1		;7fb5   ; no: adelante, a 0x7FCF: hacia la izquierda
@@ -4574,7 +4574,7 @@ t_gorila:		; El gorila: coge a Goody y lo lleva a cuestas
 t_gorila_1:
 	ld bc,00504h		;7fcf   ; ultima postura 5, primera postura 4
 	bit 7,(ix+013h)		;7fd2   ; hacia la izquierda?
-	jr z,t_gorila_2		;7fd6   ; si: adelante, a 0x7FDB: postura siguiente, de C a B, cada E pasos
+	jr z,t_gorila_2		;7fd6   ; no: adelante, a 0x7FDB: postura siguiente, de C a B, cada E pasos
 	ld bc,00b0ah		;7fd8   ; ultima postura 11, primera postura 10
 t_gorila_2:
 	ld e,004h		;7fdb   ; cuadros por postura: 4
@@ -4600,7 +4600,7 @@ paseante:		; Lo que comparten los cuatro: pasear hacia Goody y mirar si lo tocan
 paseante_1:
 	ld a,(0af73h)		;800c   ; avisos de choque del jugador
 	bit 6,a		;800f   ; suelo debajo?
-	jr z,paseante_2		;8011   ; si: adelante, a 0x8034: acaba de entrar
+	jr z,paseante_2		;8011   ; no: adelante, a 0x8034: acaba de entrar
 	ld l,012h		;8013   ; ancho para chocar: 0x12
 	ld e,017h		;8015   ; alto para chocar: 0x17
 	call toca_jugador		;8017   ; acarreo si la ficha toca al jugador
@@ -4616,7 +4616,7 @@ paseante_1:
 	ret			;8033   ; fin de paseante
 paseante_2:
 	bit 6,(ix+000h)		;8034   ; acaba de entrar?
-	jr nz,paseante_4		;8038   ; no: adelante, a 0x8059: velocidad en X:
+	jr nz,paseante_4		;8038   ; si: adelante, a 0x8059: velocidad en X:
 	ld a,(ix+002h)		;803a   ; su cuenta
 	or a			;803d   ; su cuenta: es cero?
 	jr nz,paseante_6		;803e   ; no: adelante, a 0x806B: su guion
@@ -4625,7 +4625,7 @@ paseante_2:
 	jr c,paseante_4		;8045   ; si: adelante, a 0x8059: velocidad en X:
 	ld (ix+013h),040h		;8047   ; velocidad en X: 0x40
 	bit 0,a		;804b   ; bit 0 de numero al azar?
-	jr z,paseante_3		;804d   ; si: adelante, a 0x8053: su cuenta:
+	jr z,paseante_3		;804d   ; no: adelante, a 0x8053: su cuenta:
 	ld (ix+013h),0c0h		;804f   ; velocidad en X: 0xC0
 paseante_3:
 	ld (ix+002h),019h		;8053   ; su cuenta: 0x19
@@ -4643,7 +4643,7 @@ paseante_6:
 	ld l,(ix+020h)		;806b   ; su guion
 	ld h,(ix+021h)		;806e   ; su guion, byte alto
 	bit 7,(ix+013h)		;8071   ; hacia la izquierda?
-	jr z,paseante_7		;8075   ; si: adelante, a 0x8079: postura siguiente, de C a B, cada E pasos
+	jr z,paseante_7		;8075   ; no: adelante, a 0x8079: postura siguiente, de C a B, cada E pasos
 	inc hl			;8077   ; HL al byte siguiente, para la proxima
 	inc hl			;8078   ; HL al byte siguiente, que es el que toca
 paseante_7:
@@ -4658,11 +4658,11 @@ paseante_7:
 	call mira_suelo		;8088   ; bordes de la pantalla y suelo bajo los pies
 	call mira_lados		;808b   ; pared a la izquierda y a la derecha, a todo lo alto de la figura
 	bit 6,(ix+011h)		;808e   ; suelo debajo?
-	jr z,paseante_9		;8092   ; si: adelante, a 0x80A8: velocidad en X
+	jr z,paseante_9		;8092   ; no: adelante, a 0x80A8: velocidad en X
 	ld a,(ix+011h)		;8094   ; suelo, paredes y salto
 	or (ix+001h)		;8097   ; que bordes toca
 	bit 7,(ix+013h)		;809a   ; hacia la izquierda?
-	jr z,paseante_8		;809e   ; si: adelante, a 0x80A5: velocidad en X
+	jr z,paseante_8		;809e   ; no: adelante, a 0x80A5: velocidad en X
 	bit 4,a		;80a0   ; pared a la izquierda?
 	ret z			;80a2   ; sale de paseante si es cero
 	jr paseante_9		;80a3   ; adelante, a 0x80A8: velocidad en X
@@ -4756,7 +4756,7 @@ t_disparo_1:
 	jp avanza_doble		;8144   ; avanza, y otra vez en X
 t_helicoptero:		; El helicoptero: va y viene, y suelta bombas
 	bit 0,(ix+011h)		;8147   ; le han dado?
-	jr nz,t_helicoptero_6		;814b   ; no: adelante, a 0x81C0: velocidad en X
+	jr nz,t_helicoptero_6		;814b   ; si: adelante, a 0x81C0: velocidad en X
 	ld a,(ix+002h)		;814d   ; su cuenta
 	or a			;8150   ; su cuenta: es cero?
 	jr nz,t_helicoptero_2		;8151   ; no: adelante, a 0x8171: IY, la primera ficha del tipo A
@@ -4788,7 +4788,7 @@ t_helicoptero_2:
 t_helicoptero_3:
 	ld bc,00100h		;818b   ; ultima postura 1, primera postura 0
 	bit 7,(ix+013h)		;818e   ; hacia la izquierda?
-	jr z,t_helicoptero_4		;8192   ; si: adelante, a 0x8197: postura siguiente, de C a B, cada E pasos
+	jr z,t_helicoptero_4		;8192   ; no: adelante, a 0x8197: postura siguiente, de C a B, cada E pasos
 	ld bc,00403h		;8194   ; ultima postura 4, primera postura 3
 t_helicoptero_4:
 	ld e,000h		;8197   ; cuadros por postura: 0
@@ -4799,7 +4799,7 @@ t_helicoptero_4:
 	call mira_suelo		;81a3   ; bordes de la pantalla y suelo bajo los pies
 	ld a,020h		;81a6   ; bit 5: el borde derecho
 	bit 7,(ix+013h)		;81a8   ; hacia la izquierda?
-	jr z,t_helicoptero_5		;81ac   ; si: adelante, a 0x81B0: que bordes toca
+	jr z,t_helicoptero_5		;81ac   ; no: adelante, a 0x81B0: que bordes toca
 	ld a,010h		;81ae   ; bit 4: el izquierdo
 t_helicoptero_5:
 	and (ix+001h)		;81b0   ; que bordes toca
@@ -4827,7 +4827,7 @@ sube_y_baja:		; El balanceo del helicoptero
 	ld (ix+014h),a		;81e2   ; guarda velocidad en Y
 	call avanza_doble		;81e5   ; avanza, y otra vez en X
 	bit 7,(ix+014h)		;81e8   ; hacia arriba?
-	jr nz,sube_y_baja_1		;81ec   ; no: adelante, a 0x81F9: Y, en losetas
+	jr nz,sube_y_baja_1		;81ec   ; si: adelante, a 0x81F9: Y, en losetas
 	ld a,(ix+00eh)		;81ee   ; Y, en losetas
 	cp 008h		;81f1   ; Y, en losetas: 8?
 	ret c			;81f3   ; sale de sube_y_baja si es menor (Y, en losetas)
@@ -4870,9 +4870,9 @@ t_bomba:		; La bomba: cae y corre por el suelo hasta que da en algo
 	jr t_bomba_2		;8238   ; adelante, a 0x8246: tipo:
 t_bomba_1:
 	bit 0,(ix+011h)		;823a   ; le han dado?
-	jr nz,t_bomba_5		;823e   ; no: adelante, a 0x827A: hacia la izquierda
+	jr nz,t_bomba_5		;823e   ; si: adelante, a 0x827A: hacia la izquierda
 	bit 6,(ix+011h)		;8240   ; suelo debajo?
-	jr z,t_bomba_3		;8244   ; si: adelante, a 0x8252: suma las dos velocidades a la posicion
+	jr z,t_bomba_3		;8244   ; no: adelante, a 0x8252: suma las dos velocidades a la posicion
 t_bomba_2:
 	ld (ix+00fh),021h		;8246   ; tipo: 0x21
 	ld a,001h		;824a   ; en que canal: 1
@@ -4897,7 +4897,7 @@ t_bomba_4:
 t_bomba_5:
 	ld bc,00201h		;827a   ; ultima postura 2, primera postura 1
 	bit 7,(ix+013h)		;827d   ; hacia la izquierda?
-	jr z,t_bomba_6		;8281   ; si: adelante, a 0x8286: postura siguiente, de C a B, cada E pasos
+	jr z,t_bomba_6		;8281   ; no: adelante, a 0x8286: postura siguiente, de C a B, cada E pasos
 	ld bc,00403h		;8283   ; ultima postura 4, primera postura 3
 t_bomba_6:
 	ld e,000h		;8286   ; cuadros por postura: 0
@@ -4906,7 +4906,7 @@ t_bomba_6:
 	call avanza_triple		;828c   ; avanza, y dos veces mas en X
 	ld a,001h		;828f   ; 1, para velocidad en X
 	bit 7,(ix+013h)		;8291   ; hacia la izquierda?
-	jr z,t_bomba_7		;8295   ; si: adelante, a 0x8299: velocidad en X
+	jr z,t_bomba_7		;8295   ; no: adelante, a 0x8299: velocidad en X
 	ld a,0ffh		;8297   ; 0xFF, para velocidad en X
 t_bomba_7:
 	add a,(ix+013h)		;8299   ; velocidad en X
@@ -4937,10 +4937,10 @@ t_explosion:		; La explosion: mata si toca
 montacargas:		; Sube y baja el montacargas de la sala; abajo, encima de el, lo para
 	ld a,(0aef4h)		;82d2   ; el mando: arriba, abajo, izquierda, derecha y disparo
 	bit 1,a		;82d5   ; abajo?
-	jr z,montacargas_1		;82d7   ; si: adelante, a 0x82E8: columna del montacargas
+	jr z,montacargas_1		;82d7   ; no: adelante, a 0x82E8: columna del montacargas
 	ld a,(0aef5h)		;82d9   ; el mando de la vuelta anterior
 	bit 1,a		;82dc   ; abajo?
-	jr nz,montacargas_1		;82de   ; no: adelante, a 0x82E8: columna del montacargas
+	jr nz,montacargas_1		;82de   ; si: adelante, a 0x82E8: columna del montacargas
 	ld a,(0b11dh)		;82e0   ; como va el montacargas
 	xor 040h		;82e3   ; como va el montacargas, con los bits de 0x40 del reves
 	ld (0b11dh),a		;82e5   ; guarda como va el montacargas
@@ -5003,7 +5003,7 @@ montacargas_7:
 	ret z			;835b   ; sale de montacargas si es cero: como va el montacargas
 	ld a,(0af12h)		;835c   ; fila del montacargas
 	bit 7,(hl)		;835f   ; sube?
-	jr z,montacargas_8		;8361   ; si: adelante, a 0x836C: tope de abajo
+	jr z,montacargas_8		;8361   ; no: adelante, a 0x836C: tope de abajo
 	cp (ix+000h)		;8363   ; tope de arriba
 	jr nz,montacargas_9		;8366   ; no: adelante, a 0x8373: como esta el jugador
 	res 7,(hl)		;8368   ; quita: sube
@@ -5015,7 +5015,7 @@ montacargas_8:
 montacargas_9:
 	ld a,(0af06h)		;8373   ; como esta el jugador
 	bit 6,a		;8376   ; sobre el montacargas?
-	jr z,montacargas_10		;8378   ; si: adelante, a 0x8380: acarreo si el montacargas da a Goody
+	jr z,montacargas_10		;8378   ; no: adelante, a 0x8380: acarreo si el montacargas da a Goody
 	call cabe_arriba		;837a   ; acarreo si encima de Goody hay pared
 	ret c			;837d   ; sale de montacargas si cabe_arriba vuelve con C
 	jr montacargas_11		;837e   ; adelante, a 0x8384: lo que queda donde estaba el montacargas
@@ -5028,7 +5028,7 @@ montacargas_11:
 	dec (hl)			;838a   ; fila del montacargas - 1
 	ld a,(0af06h)		;838b   ; como esta el jugador
 	bit 6,a		;838e   ; sobre el montacargas?
-	jr z,pinta_montacargas		;8390   ; si: las losetas del montacargas
+	jr z,pinta_montacargas		;8390   ; no: las losetas del montacargas
 	ld hl,0af70h		;8392   ; la fila del jugador
 	dec (hl)			;8395   ; la fila del jugador - 1
 	jr pinta_montacargas		;8396   ; las losetas del montacargas
@@ -5048,7 +5048,7 @@ montacargas_13:
 	jr c,pinta_montacargas		;83b1   ; si: las losetas del montacargas
 	ld a,(0af06h)		;83b3   ; como esta el jugador
 	bit 6,a		;83b6   ; sobre el montacargas?
-	jr z,pinta_montacargas		;83b8   ; si: las losetas del montacargas
+	jr z,pinta_montacargas		;83b8   ; no: las losetas del montacargas
 	ld hl,0af70h		;83ba   ; la fila del jugador
 	inc (hl)			;83bd   ; la fila del jugador + 1
 	jr pinta_montacargas		;83be   ; las losetas del montacargas
@@ -5153,15 +5153,15 @@ escalera_debajo_1:
 	ret			;8463   ; fin de escalera_debajo
 t_pez:		; El pez: salta del agua y vuelve a caer
 	bit 0,(ix+001h)		;8464   ; quieto?
-	jr nz,t_pez_7		;8468   ; no: adelante, a 0x84D7: postura siguiente, de C a B, cada E pasos
+	jr nz,t_pez_7		;8468   ; si: adelante, a 0x84D7: postura siguiente, de C a B, cada E pasos
 	bit 2,(ix+001h)		;846a   ; en el segundo paso?
-	jr nz,t_pez_1		;846e   ; no: adelante, a 0x847A: muerto
+	jr nz,t_pez_1		;846e   ; si: adelante, a 0x847A: muerto
 	set 2,(ix+001h)		;8470   ; pone la marca: en el segundo paso
 	ld a,(ix+00eh)		;8474   ; Y, en losetas
 	ld (ix+021h),a		;8477   ; guarda su guion, byte alto
 t_pez_1:
 	bit 1,(ix+001h)		;847a   ; muerto?
-	jr nz,t_pez_2		;847e   ; no: adelante, a 0x8492: acarreo si la ficha toca al jugador
+	jr nz,t_pez_2		;847e   ; si: adelante, a 0x8492: acarreo si la ficha toca al jugador
 	call azar		;8480   ; un numero al azar en A
 	and 01fh		;8483   ; numero al azar: solo los bits de 0x1F
 	or 008h		;8485   ; numero al azar, con los bits de 8 puestos
@@ -5181,7 +5181,7 @@ t_pez_3:
 	ld a,(ix+001h)		;84a5   ; que bordes toca
 	or (ix+011h)		;84a8   ; suelo, paredes y salto
 	bit 7,a		;84ab   ; arriba del todo?
-	jr nz,t_pez_4		;84ad   ; no: adelante, a 0x84B5: velocidad en Y:
+	jr nz,t_pez_4		;84ad   ; si: adelante, a 0x84B5: velocidad en Y:
 	ld a,(ix+002h)		;84af   ; su cuenta
 	or a			;84b2   ; su cuenta: es cero?
 	jr nz,t_pez_5		;84b3   ; no: adelante, a 0x84C8: su cuenta, uno menos
@@ -5371,9 +5371,9 @@ mueve_fichas_1:
 	ld ix,00000h		;8602   ; IX a cero, para sumarle DE
 	add ix,de		;8606   ; IX + DE
 	bit 7,(ix+000h)		;8608   ; viva?
-	jr z,mueve_fichas_2		;860c   ; si: adelante, a 0x862F: la siguiente de la lista
+	jr z,mueve_fichas_2		;860c   ; no: adelante, a 0x862F: la siguiente de la lista
 	bit 4,(ix+000h)		;860e   ; para borrar?
-	jr nz,mueve_fichas_2		;8612   ; no: adelante, a 0x862F: la siguiente de la lista
+	jr nz,mueve_fichas_2		;8612   ; si: adelante, a 0x862F: la siguiente de la lista
 	ld a,(ix+00fh)		;8614   ; tipo
 	sla a		;8617   ; dos bytes por tipo
 	push iy		;8619   ; guarda IY: hace falta para otra cosa (la rutina de cada tipo)
@@ -5421,7 +5421,7 @@ t_gota_2:
 	ld a,(ix+001h)		;8672   ; que bordes toca
 	or (ix+011h)		;8675   ; suelo, paredes y salto
 	bit 6,a		;8678   ; abajo del todo?
-	jr z,t_gota_3		;867a   ; si: adelante, a 0x8681: velocidad en Y
+	jr z,t_gota_3		;867a   ; no: adelante, a 0x8681: velocidad en Y
 	set 7,(ix+002h)		;867c   ; pone el bit 7: su cuenta
 	ret			;8680   ; fin de t_gota
 t_gota_3:
@@ -5451,7 +5451,7 @@ t_gota_5:
 	jp fija_sitio		;86bb   ; la posicion nueva pasa a ser la anterior
 t_ladrillo:		; El ladrillo que tira Goody
 	bit 7,(ix+014h)		;86be   ; hacia arriba?
-	jr nz,t_ladrillo_1		;86c2   ; no: adelante, a 0x86C8: velocidad en Y
+	jr nz,t_ladrillo_1		;86c2   ; si: adelante, a 0x86C8: velocidad en Y
 	ld a,07fh		;86c4   ; a tope hacia abajo: 0x7F
 	jr t_ladrillo_2		;86c6   ; adelante, a 0x86CD: velocidad en Y
 t_ladrillo_1:
@@ -5534,7 +5534,7 @@ agua_mortal:		; Si pisa el agua, Goody cae
 	push iy		;8751   ; guarda IY: se saca mas adelante, en otra parte
 	ld a,(0aee6h)		;8753   ; si esta a salvo
 	bit 3,a		;8756   ; a salvo?
-	jr nz,agua_mortal_1		;8758   ; no: adelante, a 0x876E
+	jr nz,agua_mortal_1		;8758   ; si: adelante, a 0x876E
 	ld b,000h		;875a   ; B = 0: agua 0x3A
 	ld a,(0af13h)		;875c   ; la loseta que pisa Goody
 	cp 03ah		;875f   ; la loseta que pisa Goody: agua?
@@ -5573,7 +5573,7 @@ tablon_corredizo_1:
 	ld c,011h		;878e   ; 17: la columna del tablon de la derecha
 	ld a,(0af17h)		;8790   ; columna del tablon corredizo, con el sentido en el bit 7
 	bit 7,a		;8793   ; bit 7 de columna del tablon corredizo?
-	jr z,tablon_corredizo_2		;8795   ; si: adelante, a 0x8799: dato de paso 2
+	jr z,tablon_corredizo_2		;8795   ; no: adelante, a 0x8799: dato de paso 2
 	ld c,0ffh		;8797   ; o una columna antes, si va hacia la izquierda
 tablon_corredizo_2:
 	and 07fh		;8799   ; columna del tablon corredizo: solo los bits de 0x7F
@@ -5599,7 +5599,7 @@ tablon_corredizo_3:
 	ld hl,0af17h		;87c5   ; columna del tablon corredizo, con el sentido en el bit 7
 	ld c,(hl)			;87c8   ; C, de columna del tablon corredizo
 	bit 7,(hl)		;87c9   ; bit 7 de columna del tablon corredizo?
-	jr z,tablon_corredizo_4		;87cb   ; si: adelante, a 0x87D5: escribe la loseta A en el mapa
+	jr z,tablon_corredizo_4		;87cb   ; no: adelante, a 0x87D5: escribe la loseta A en el mapa
 	ld a,(hl)			;87cd   ; lee columna del tablon corredizo, con el sentido en el bit 7
 	and 07fh		;87ce   ; columna del tablon corredizo: solo los bits de 0x7F
 	add a,010h		;87d0   ; columna del tablon corredizo + 0x10
@@ -5640,7 +5640,7 @@ ajusta_entrada_1:
 	cp (hl)			;8809   ; la sala, contra salas con el sitio de entrada a la
 	jr z,ajusta_entrada_4		;880a   ; si: adelante, a 0x881F: la X del jugador
 	bit 7,(hl)		;880c   ; bit 7 de salas con el sitio de entrada a la derecha?
-	jr nz,ajusta_entrada_2		;880e   ; no: adelante, a 0x8813: salas con el sitio de entrada a la izquierda
+	jr nz,ajusta_entrada_2		;880e   ; si: adelante, a 0x8813: salas con el sitio de entrada a la izquierda
 	inc hl			;8810   ; HL al byte siguiente de salas con el sitio de entrada a la derecha
 	jr ajusta_entrada_1		;8811   ; atras, a 0x8809
 ajusta_entrada_2:
@@ -5947,9 +5947,9 @@ mano_1:
 	ld h,(ix+00ch)		;8a54   ; X, en losetas
 	ld de,00040h		;8a57   ; 0x40: un cuarto de loseta por paso
 	bit 2,a		;8a5a   ; izquierda?
-	jr nz,mano_6		;8a5c   ; no: adelante, a 0x8A9C: la columna 4 es el tope
+	jr nz,mano_6		;8a5c   ; si: adelante, a 0x8A9C: la columna 4 es el tope
 	bit 3,a		;8a5e   ; derecha?
-	jr nz,mano_7		;8a60   ; no: adelante, a 0x8AA5: la columna 36 es el tope
+	jr nz,mano_7		;8a60   ; si: adelante, a 0x8AA5: la columna 36 es el tope
 	ld a,(0aefdh)		;8a62   ; la sala
 	cp 03bh		;8a65   ; la sala: la caja fuerte?
 	jp z,rueda_de_la_caja		;8a67   ; si: sube o baja la cifra de la caja
@@ -5958,9 +5958,9 @@ mano_1:
 	ld a,(0aef4h)		;8a70   ; el mando: arriba, abajo, izquierda, derecha y disparo
 	ld de,00020h		;8a73   ; 0x20: un octavo de loseta por paso
 	bit 0,a		;8a76   ; arriba?
-	jr nz,mano_2		;8a78   ; no: adelante, a 0x8A7F: la fila 4 es el tope
+	jr nz,mano_2		;8a78   ; si: adelante, a 0x8A7F: la fila 4 es el tope
 	bit 1,a		;8a7a   ; abajo?
-	jr nz,mano_3		;8a7c   ; no: adelante, a 0x8A88: la fila 16 es el tope
+	jr nz,mano_3		;8a7c   ; si: adelante, a 0x8A88: la fila 16 es el tope
 	ret			;8a7e   ; fin de mano
 mano_2:
 	ld a,004h		;8a7f   ; la fila 4 es el tope
@@ -6045,11 +6045,11 @@ rueda_de_la_caja:		; Sube o baja la cifra de la caja
 	add hl,de			;8afd   ; las doce cifras marcadas en la caja + DE
 	ld a,(0aef4h)		;8afe   ; el mando: arriba, abajo, izquierda, derecha y disparo
 	bit 1,a		;8b01   ; abajo?
-	jr nz,rueda_de_la_caja_1		;8b03   ; no: adelante, a 0x8B0E: una menos
+	jr nz,rueda_de_la_caja_1		;8b03   ; si: adelante, a 0x8B0E: una menos
 	bit 0,a		;8b05   ; arriba?
-	jr nz,rueda_de_la_caja_2		;8b07   ; no: adelante, a 0x8B18: una mas
+	jr nz,rueda_de_la_caja_2		;8b07   ; si: adelante, a 0x8B18: una mas
 	bit 5,a		;8b09   ; la tecla de la escalera?
-	jr nz,rueda_de_la_caja_4		;8b0b   ; no: adelante, a 0x8B3C: acarreo si la combinacion no es la buena
+	jr nz,rueda_de_la_caja_4		;8b0b   ; si: adelante, a 0x8B3C: acarreo si la combinacion no es la buena
 	ret			;8b0d   ; fin de rueda_de_la_caja
 rueda_de_la_caja_1:
 	ld a,(hl)			;8b0e   ; lee el byte que toca: una menos
@@ -6140,9 +6140,9 @@ gira_herramientas:		; Pasa a la herramienta siguiente
 	bit 5,a		;8ba4   ; la tecla de la escalera?
 	ret z			;8ba6   ; sale de gira_herramientas si es cero: el mando
 	bit 2,a		;8ba7   ; izquierda?
-	jr nz,gira_herramientas_2		;8ba9   ; no: adelante, a 0x8BD3: el mando
+	jr nz,gira_herramientas_2		;8ba9   ; si: adelante, a 0x8BD3: el mando
 	bit 3,a		;8bab   ; derecha?
-	jr nz,gira_herramientas_1		;8bad   ; no: adelante, a 0x8BB0: el mando
+	jr nz,gira_herramientas_1		;8bad   ; si: adelante, a 0x8BB0: el mando
 	ret			;8baf   ; fin de gira_herramientas
 gira_herramientas_1:
 	res 5,a		;8bb0   ; quita: la tecla de la escalera
@@ -6392,7 +6392,7 @@ cambia_rotulos:		; El tren va a la otra estacion: cambia los rotulos
 rotulo_siguiente:		; La estacion de al lado, segun por donde se entro
 	ld a,(0af75h)		;8db0   ; el sentido del jugador
 	bit 7,a		;8db3   ; bit 7 del sentido del jugador?
-	jr nz,rotulo_siguiente_1		;8db5   ; no: adelante, a 0x8DBB: postura, uno menos
+	jr nz,rotulo_siguiente_1		;8db5   ; si: adelante, a 0x8DBB: postura, uno menos
 	inc (iy+010h)		;8db7   ; postura, uno mas
 	ret			;8dba   ; fin de rotulo_siguiente
 rotulo_siguiente_1:
@@ -6445,7 +6445,7 @@ agua_del_estanque:		; El agua corre y arrastra a Goody
 	call mira_paredes		;8e21   ; bits 4 y 5
 	ld a,(0af73h)		;8e24   ; avisos de choque del jugador
 	bit 5,a		;8e27   ; pared a la derecha?
-	jr z,agua_del_estanque_1		;8e29   ; si: adelante, a 0x8E32: la sala
+	jr z,agua_del_estanque_1		;8e29   ; no: adelante, a 0x8E32: la sala
 	ld a,(0af6eh)		;8e2b   ; la columna del jugador
 	inc a			;8e2e   ; la columna del jugador + 1
 	ld (0af6eh),a		;8e2f   ; guarda la columna del jugador
@@ -6525,7 +6525,7 @@ tras_las_columnas_3:
 calabozo:		; Detenido: sin dinero, y sin herramientas se acaba la partida
 	ld hl,0af0fh		;8ec6   ; avisos de la sala
 	bit 5,(hl)		;8ec9   ; ya ha entrado?
-	jr nz,calabozo_2		;8ecb   ; no: adelante, a 0x8EFE: si esta a salvo
+	jr nz,calabozo_2		;8ecb   ; si: adelante, a 0x8EFE: si esta a salvo
 	set 5,(hl)		;8ecd   ; pone: ya ha entrado
 	call obstaculo_sala		;8ecf   ; si el obstaculo de la sala ya esta abierto, lo quita
 	ld hl,0af6eh		;8ed2   ; la columna del jugador
@@ -6542,7 +6542,7 @@ calabozo:		; Detenido: sin dinero, y sin herramientas se acaba la partida
 	ld b,004h		;8eec   ; 4 vueltas
 calabozo_1:
 	bit 7,(hl)		;8eee   ; bit 7 de la primera herramienta que lleva?
-	jr z,calabozo_2		;8ef0   ; si: adelante, a 0x8EFE: si esta a salvo
+	jr z,calabozo_2		;8ef0   ; no: adelante, a 0x8EFE: si esta a salvo
 	inc hl			;8ef2   ; HL al byte siguiente de la primera herramienta que lleva
 	djnz calabozo_1		;8ef3   ; repite desde 0x8EEE, 4 vueltas: avisos de choque del jugador
 	ld a,(0af73h)		;8ef5   ; avisos de choque del jugador
@@ -6673,7 +6673,7 @@ crea_gente_1:
 	jr nz,crea_gente_2		;8fd3   ; no: adelante, a 0x8FE7: una ficha libre de las siete de los demas
 	ld ix,0af62h		;8fd5   ; la ficha del jugador
 	bit 7,(ix+000h)		;8fd9   ; el jugador ya esta?
-	jr nz,crea_gente_3		;8fdd   ; no: adelante, a 0x8FED: nueve bytes cada uno
+	jr nz,crea_gente_3		;8fdd   ; si: adelante, a 0x8FED: nueve bytes cada uno
 	call ficha_de_sala		;8fdf   ; llena una ficha con los nueve bytes de la sala
 	call guarda_entrada		;8fe2   ; guarda por donde entro el jugador, para volver si muere
 	jr crea_gente_3		;8fe5   ; adelante, a 0x8FED: nueve bytes cada uno
@@ -6853,7 +6853,7 @@ toca:		; Un paso de los tres canales y sus registros del PSG
 escribe_psg:		; Periodos, volumenes, mezcla y ruido
 	ld ix,0b153h		;911c   ; el canal A
 	bit 6,(ix+000h)		;9120   ; en silencio?
-	jr nz,escribe_psg_1		;9124   ; no: adelante, a 0x9144: el canal B
+	jr nz,escribe_psg_1		;9124   ; si: adelante, a 0x9144: el canal B
 	ld a,00ah		;9126   ; volumen del canal A
 	ld c,(ix+015h)		;9128   ; volumen que suena
 	call pon_psg		;912b   ; escribe C en el registro A del PSG
@@ -6870,7 +6870,7 @@ escribe_psg:		; Periodos, volumenes, mezcla y ruido
 escribe_psg_1:
 	ld ix,0b16ch		;9144   ; el canal B
 	bit 6,(ix+000h)		;9148   ; en silencio?
-	jr nz,escribe_psg_2		;914c   ; no: adelante, a 0x916C: el canal C
+	jr nz,escribe_psg_2		;914c   ; si: adelante, a 0x916C: el canal C
 	ld a,009h		;914e   ; volumen del canal B
 	ld c,(ix+015h)		;9150   ; volumen que suena
 	call pon_psg		;9153   ; escribe C en el registro A del PSG
@@ -6887,7 +6887,7 @@ escribe_psg_1:
 escribe_psg_2:
 	ld ix,0b185h		;916c   ; el canal C
 	bit 6,(ix+000h)		;9170   ; en silencio?
-	jr nz,escribe_psg_3		;9174   ; no: adelante, a 0x9194: la mezcla del PSG: registro 7
+	jr nz,escribe_psg_3		;9174   ; si: adelante, a 0x9194: la mezcla del PSG: registro 7
 	ld a,008h		;9176   ; volumen del canal C
 	ld c,(ix+015h)		;9178   ; volumen que suena
 	call pon_psg		;917b   ; escribe C en el registro A del PSG
@@ -6917,7 +6917,7 @@ escribe_psg_3:
 	ret			;91ae   ; fin de escribe_psg
 paso_canal:		; Un paso de un canal: dura la nota o lee la orden siguiente
 	bit 7,(ix+000h)		;91af   ; sonando?
-	jr nz,paso_canal_1		;91b3   ; no: adelante, a 0x91BA: que canal se esta tocando
+	jr nz,paso_canal_1		;91b3   ; si: adelante, a 0x91BA: que canal se esta tocando
 	set 6,(ix+000h)		;91b5   ; pone la marca: en silencio
 	ret			;91b9   ; fin de paso_canal
 paso_canal_1:
@@ -7401,7 +7401,7 @@ g_apunta:		; Tirador que apunta siempre
 	call apunta_x		;9516   ; velocidad en X hacia el jugador
 	call apunta_y		;9519   ; velocidad en Y hacia el jugador
 	bit 0,(ix+001h)		;951c   ; quieto?
-	jr nz,g_apunta_1		;9520   ; no: adelante, a 0x9537: se anima con las otras posturas de su guion
+	jr nz,g_apunta_1		;9520   ; si: adelante, a 0x9537: se anima con las otras posturas de su guion
 	call anima_guion		;9522   ; se anima con lo que dice su guion
 	ret nc			;9525   ; sale de g_apunta si anima_guion vuelve con NC
 	ret z			;9526   ; sale de g_apunta si es cero: se anima con lo que dice su guion
@@ -7503,7 +7503,7 @@ p_marea_3:
 	call distancia_x		;964a   ; columnas hasta el jugador
 	ld a,(ix+013h)		;964d   ; velocidad en X
 	bit 7,a		;9650   ; bit 7 de velocidad en X?
-	jr nz,p_marea_4		;9652   ; no: adelante, a 0x965A: velocidad en X
+	jr nz,p_marea_4		;9652   ; si: adelante, a 0x965A: velocidad en X
 	jr nc,p_marea_5		;9654   ; no: adelante, a 0x965E: velocidad en X
 	neg		;9656   ; velocidad en X, con el signo cambiado
 	jr p_marea_5		;9658   ; adelante, a 0x965E: velocidad en X
@@ -7520,12 +7520,12 @@ p_marea_6:
 	call mira_lados		;966b   ; pared a la izquierda y a la derecha, a todo lo alto de la figura
 	ld a,(ix+011h)		;966e   ; suelo, paredes y salto
 	bit 6,a		;9671   ; suelo debajo?
-	jr z,p_marea_8		;9673   ; si: adelante, a 0x9686: velocidad en X
+	jr z,p_marea_8		;9673   ; no: adelante, a 0x9686: velocidad en X
 	or (ix+001h)		;9675   ; que bordes toca
 	bit 7,(ix+013h)		;9678   ; hacia la izquierda?
-	jr nz,p_marea_7		;967c   ; no: adelante, a 0x9683: velocidad en X
+	jr nz,p_marea_7		;967c   ; si: adelante, a 0x9683: velocidad en X
 	bit 5,a		;967e   ; pared a la derecha?
-	jr nz,p_marea_8		;9680   ; no: adelante, a 0x9686: velocidad en X
+	jr nz,p_marea_8		;9680   ; si: adelante, a 0x9686: velocidad en X
 	ret			;9682   ; fin de p_marea
 p_marea_7:
 	bit 4,a		;9683   ; pared a la izquierda?
@@ -7564,7 +7564,7 @@ vuela:		; Se anima, avanza y corrige la velocidad
 	jr nc,vuela_2		;96b0   ; no: adelante, a 0x96C3: bordes de la pantalla y suelo bajo los pies
 	call avanza_triple		;96b2   ; avanza, y dos veces mas en X
 	bit 7,(ix+014h)		;96b5   ; sube o baja?
-	jr nz,vuela_1		;96b9   ; no: adelante, a 0x96C0: mas velocidad hacia arriba
+	jr nz,vuela_1		;96b9   ; si: adelante, a 0x96C0: mas velocidad hacia arriba
 	call cae_mas		;96bb   ; mas velocidad hacia abajo
 	jr vuela_2		;96be   ; adelante, a 0x96C3: bordes de la pantalla y suelo bajo los pies
 vuela_1:
@@ -7771,7 +7771,7 @@ escribe_numero:		; Escribe HL con A cifras
 escribe_numero_1:
 	ld a,(ix+000h)		;9807   ; primera cifra
 	bit 7,a		;980a   ; bit 7 de primera cifra?
-	jr nz,escribe_numero_2		;980c   ; no: adelante, a 0x981B
+	jr nz,escribe_numero_2		;980c   ; si: adelante, a 0x981B
 	add a,01eh		;980e   ; primera cifra + 0x1E
 	ld de,0ffffh		;9810   ; mascaras de la letra: 0xFFFF
 	call vuelca_letra		;9813   ; la escribe
@@ -7954,7 +7954,7 @@ dibuja_fichas_1:
 	call dibuja_una		;9b44   ; una ficha de la sala actual
 	res 6,(ix+000h)		;9b47   ; quita la marca: acaba de entrar
 	bit 4,(ix+000h)		;9b4b   ; para borrar?
-	jr z,dibuja_fichas_3		;9b4f   ; si: adelante, a 0x9B7B: por donde va en la lista
+	jr z,dibuja_fichas_3		;9b4f   ; no: adelante, a 0x9B7B: por donde va en la lista
 dibuja_fichas_2:
 	ld (ix+000h),000h		;9b51   ; la quita de la lista
 	ld a,(0b120h)		;9b55   ; cuantas fichas hay en la lista
@@ -7990,7 +7990,7 @@ dibuja_una:		; Una ficha de la sala actual
 	bit 4,(ix+000h)		;9b92   ; para borrar?
 	ret nz			;9b96   ; si: sale de dibuja_una
 	bit 1,(ix+000h)		;9b97   ; de losetas?
-	jr z,dibuja_una_1		;9b9b   ; si: adelante, a 0x9BA3: sus sprites o su tamano
+	jr z,dibuja_una_1		;9b9b   ; no: adelante, a 0x9BA3: sus sprites o su tamano
 	ld hl,0af20h		;9b9d   ; fichas de losetas en este cuadro
 	inc (hl)			;9ba0   ; una de losetas mas
 	jr dibuja_una_2		;9ba1   ; adelante, a 0x9BB0: acaba de entrar
@@ -8002,7 +8002,7 @@ dibuja_una_1:
 	ld (0af1fh),a		;9bad   ; guarda sprites usados en este cuadro
 dibuja_una_2:
 	bit 6,(ix+000h)		;9bb0   ; acaba de entrar?
-	jp z,fija_sitio		;9bb4   ; si: la posicion nueva pasa a ser la anterior
+	jp z,fija_sitio		;9bb4   ; no: la posicion nueva pasa a ser la anterior
 	jp vuelve_atras		;9bb7   ; la posicion anterior vuelve a ser la nueva
 prepara_dibujo:		; Busca el dibujo, borra el anterior y pinta el nuevo
 	res 2,(ix+000h)		;9bba   ; quita la marca: dibujo del reves
@@ -8020,7 +8020,7 @@ prepara_dibujo_1:
 	push de			;9bdc   ; guarda DE mientras llama a borra_losetas
 	push bc			;9bdd   ; guarda BC mientras llama a borra_losetas
 	bit 1,(ix+000h)		;9bde   ; de losetas?
-	jr nz,prepara_dibujo_2		;9be2   ; no: adelante, a 0x9BEB: su dibujo
+	jr nz,prepara_dibujo_2		;9be2   ; si: adelante, a 0x9BEB: su dibujo
 	bit 0,(ix+000h)		;9be4   ; tiene fondo que reponer?
 	call nz,borra_losetas		;9be8   ; repone el fondo
 prepara_dibujo_2:
@@ -8034,7 +8034,7 @@ prepara_dibujo_2:
 	ld (ix+01ch),c		;9bfa   ; guarda ancho, en losetas
 	ld (ix+01dh),b		;9bfd   ; guarda alto, en puntos
 	bit 1,(ix+000h)		;9c00   ; de losetas?
-	jp nz,dibuja_losetas		;9c04   ; no: monta la figura sobre el fondo y la vuelca
+	jp nz,dibuja_losetas		;9c04   ; si: monta la figura sobre el fondo y la vuelca
 	bit 4,(ix+000h)		;9c07   ; para borrar?
 	ret nz			;9c0b   ; si: sale de prepara_dibujo
 	call y_en_puntos		;9c0c   ; su sitio en puntos
@@ -8059,7 +8059,7 @@ dibuja_losetas:		; Monta la figura sobre el fondo y la vuelca
 	call ancho_en_puntos		;9c31   ; el ancho por ocho
 	set 0,(ix+000h)		;9c34   ; pone la marca: tiene fondo que reponer
 	bit 4,(ix+000h)		;9c38   ; para borrar?
-	jp nz,y_en_puntos_1		;9c3c   ; no: adelante, a 0x9F46: quita lo que se sale de la pantalla
+	jp nz,y_en_puntos_1		;9c3c   ; si: adelante, a 0x9F46: quita lo que se sale de la pantalla
 	ld a,(ix+00ch)		;9c3f   ; X, en losetas
 	sub (ix+016h)		;9c42   ; filas desde el borde del rectangulo
 	ex af,af'			;9c45   ; guarda A en el otro juego: X, fraccion
@@ -8689,7 +8689,7 @@ pon_sprites:		; Las posiciones y los dibujos de los sprites de la ficha
 	push af			;a04f   ; guarda A y banderas mientras llama a sprites_derecha y sprites_reves
 	push bc			;a050   ; guarda BC, que saldra en A y banderas
 	bit 2,(ix+000h)		;a051   ; dibujo del reves?
-	jr nz,pon_sprites_1		;a055   ; no: adelante, a 0xA05C: sprites del reves
+	jr nz,pon_sprites_1		;a055   ; si: adelante, a 0xA05C: sprites del reves
 	call sprites_derecha		;a057   ; sprites del derecho
 	jr pon_sprites_2		;a05a   ; adelante, a 0xA05F: HL = A x 32
 pon_sprites_1:
