@@ -40,6 +40,7 @@ L 0x7B64 toca_de_pie El jugador de pie: 26 puntos de alto y 16 de ancho
 L 0x7B95 se_tocan Acarreo si se cortan los dos rectangulos
 L 0x7BDD busca_tipo IY, la primera ficha del tipo A; acarreo si no hay
 L 0x7BFF busca_marca IY, la ficha que lleva A en +0x12
+L 0x7C5D busca_objeto IY, la ficha que lleva A en +0x12: quien ha tirado esto
 L 0x7C7F mata_jugador El jugador muere
 L 0x85ED mueve_fichas Llama a la rutina de cada ficha de la lista
 L 0x8641 salta_hl jp (hl)
@@ -89,7 +90,13 @@ L 0x94FA apunta_y Velocidad en Y hacia el jugador
 L 0x950C por_tres E = A x 3
 L 0x9513 g_apunta Tirador que apunta siempre
 L 0x9594 pon_guion Los dos punteros del guion que hay en IY+2
+L 0x95AB cae_y_choca Lo tirado: mata si toca, y cae cada vez mas deprisa hasta dar en algo
+L 0x95CF se_acaba_lo_tirado Lo borra, y resta uno de lo que tiene en el aire quien lo tiro
+L 0x95E6 p_vuela Lo que tira un personaje: vuela hasta que da en algo
+L 0x95ED p_cae Lo mismo, pero al dar en algo se vuelve salpicadura
+L 0x95FF p_espera Se queda quieto y sale volando cuando dice el azar
 L 0x961A p_marea Proyectil que cae y marea
+L 0x96A3 vuela Mata si toca; si no, avanza tres veces y corrige la caida
 L 0x96CC g_murcielago Va hacia el jugador y se vuelve al chocar
 L 0x975D enciende_musica Empieza a tocar en la interrupcion
 L 0x9776 calla Los tres canales, en silencio
@@ -291,7 +298,6 @@ L 0x93E6 lee_sitio DE y HL, la X y la Y de la ficha; Z si mira a la derecha
 L 0x9495 anima_guion_2 Se anima con las otras posturas de su guion
 L 0x94D2 dado_por_guion Acarreo si le da el ladrillo, con el tamano de su guion
 L 0x9695 lee_del_guion HL, los dos bytes del guion en el sitio E
-L 0x96AD vuela Se anima, avanza y corrige la velocidad
 L 0x9715 mira_lados Pared a la izquierda y a la derecha, a todo lo alto de la figura
 L 0x974B mira_columna Acarreo si hay pared en las B filas de esa columna
 L 0x97AA a_decimal HL en cinco cifras, en 0xB142
@@ -357,15 +363,12 @@ D 0x785D 0x787E restos_anima Codigo que nadie llama: otra forma de animar, que s
 D 0x790D 0x7914 restos_por_16 Codigo que nadie llama: multiplica por 16
 D 0x7AC0 0x7ADD restos_entrada Codigo que nadie llama: guarda y repone la entrada con cinco bytes mas
 D 0x7B12 0x7B33 restos_agachado Codigo que nadie llama: mirar si algo toca a Goody dos filas mas abajo
-D 0x7C5D 0x7C7F restos_marca Codigo que nadie llama: busca la ficha que lleva A en +0x12
 D 0x80B3 0x80BF angulos_camara Velocidad en X y en Y del disparo de la camara, segun a donde apunta
 D 0x9028 0x9040 ordenes_musica La rutina de cada orden de la partitura
 D 0x9040 0x9041 envolvente_quieta Una envolvente que no hace nada
 D 0x93CD 0x93DA restos_posicion Codigo que nadie llama: guarda DE y HL en la posicion de la ficha
 D 0x93F7 0x940B restos_velocidad Codigo que nadie llama: mas y menos velocidad en X
 D 0x94BB 0x94D2 restos_guion Codigo que nadie llama: el guion que sigue segun la cuenta
-D 0x95AB 0x961A restos_personajes Codigo que nadie llama: tres movimientos que ningun guion pide
-D 0x96A3 0x96AD restos_toque Codigo que nadie llama: solo lo usaba el movimiento de antes
 D 0x975B 0x975D silencio Una partitura vacia
 D 0x976C 0x9776 restos_musica Codigo que nadie llama: calla y borra el aviso de segundo
 D 0x98A3 0x9925 texto_titulo El titulo: GOODY y las teclas
@@ -2287,6 +2290,25 @@ C 0x7c59 saca DE, que se guardo antes de llegar aqui
 C 0x7c5a saca BC, que se guardo antes de llegar aqui
 C 0x7c5b sin acarreo; Z si A es cero
 C 0x7c5c fin de busca_rotulo
+C 0x7c5d guarda BC: el bucle lo gasta
+C 0x7c5e guarda DE: el bucle lo gasta
+C 0x7c5f 12 vueltas
+C 0x7c61 35: lo que ocupa una ficha
+C 0x7c64 la ficha del jugador
+C 0x7c68 viva?
+C 0x7c6c no: adelante, a 0x7C73
+C 0x7c6e su objeto, o cuenta
+C 0x7c71 si: adelante, a 0x7C7B
+C 0x7c73 IY, 35 mas: a lo que sigue
+C 0x7c75 repite desde 0x7C68, 12 vueltas: viva
+C 0x7c77 acarreo: busca_objeto dice que no
+C 0x7c78 DE otra vez, como en 0x7C5E
+C 0x7c79 BC otra vez, como en 0x7C5D
+C 0x7c7a fin de busca_objeto
+C 0x7c7b saca DE, que se guardo antes de llegar aqui
+C 0x7c7c saca BC, que se guardo antes de llegar aqui
+C 0x7c7d sin acarreo; Z si A es cero
+C 0x7c7e fin de busca_objeto
 C 0x7c7f si esta a salvo
 C 0x7c82 a salvo?
 C 0x7c84 sale de mata_jugador si no es cero: si esta a salvo
@@ -5125,6 +5147,53 @@ C 0x95a2 guarda su guion, byte alto
 C 0x95a5 el guion, byte alto + 0, con el acarreo
 C 0x95a7 guarda tramos de su guion, byte alto
 C 0x95aa fin de pon_guion
+C 0x95ab toca al jugador, con el tamano de su guion
+C 0x95ae no: adelante, a 0x95B6: se anima con lo que dice su guion
+C 0x95b0 saca HL, que se guardo antes de llegar aqui
+C 0x95b1 el jugador muere
+C 0x95b4 lo borra, y resta uno de lo que tiene en el aire quien lo tiro
+C 0x95b6 se anima con lo que dice su guion
+C 0x95b9 sale de cae_y_choca si anima_guion vuelve con NC
+C 0x95ba mas velocidad hacia abajo
+C 0x95bd avanza, y otra vez en X
+C 0x95c0 bordes de la pantalla y suelo bajo los pies
+C 0x95c3 que bordes toca
+C 0x95c6 que bordes toca: solo los bits de 0xB0
+C 0x95c8 no: lo borra, y resta uno de lo que tiene en el aire quien lo tiro
+C 0x95ca suelo debajo?
+C 0x95ce no: sale de cae_y_choca
+C 0x95cf la posicion anterior vuelve a ser la nueva
+C 0x95d2 pone la marca: para borrar
+C 0x95d6 su cuenta
+C 0x95d9 IY, la ficha que lleva A en +0x12
+C 0x95dc sale de se_acaba_lo_tirado si busca_objeto vuelve con C
+C 0x95dd su cuenta
+C 0x95e0 su cuenta: es cero?
+C 0x95e1 sale de se_acaba_lo_tirado si es cero: su cuenta
+C 0x95e2 su cuenta, uno menos
+C 0x95e5 fin de se_acaba_lo_tirado
+C 0x95e6 mata si toca
+C 0x95e9 no: lo borra, y resta uno de lo que tiene en el aire quien lo tiro
+C 0x95ec fin de p_vuela
+C 0x95ed lo tirado
+C 0x95f0 para borrar?
+C 0x95f4 no: sale de p_cae
+C 0x95f5 quita la marca: para borrar
+C 0x95f9 0x1B, para tipo
+C 0x95fb guarda tipo
+C 0x95fe fin de p_cae
+C 0x95ff quieto?
+C 0x9603 no: adelante, a 0x960B: se anima con lo que dice su guion
+C 0x9605 mata si toca
+C 0x9608 no: lo borra, y resta uno de lo que tiene en el aire quien lo tiro
+C 0x960a fin de p_espera
+C 0x960b se anima con lo que dice su guion
+C 0x960e sale de p_espera si anima_guion vuelve con NC
+C 0x960f un numero al azar en A
+C 0x9612 numero al azar: 3?
+C 0x9614 sale de p_espera si es mayor o igual (un numero al azar en A)
+C 0x9615 pone la marca: quieto
+C 0x9619 fin de p_espera
 C 0x961a acarreo si le da el ladrillo, con el tamano de su guion
 C 0x961d no: adelante, a 0x9624: toca al jugador, con el tamano de su guion
 C 0x961f pone la marca: para borrar
@@ -5187,6 +5256,11 @@ C 0x969f HL al byte siguiente: la velocidad en Y
 C 0x96a0 la velocidad en Y
 C 0x96a1 la velocidad en X
 C 0x96a2 fin de lee_del_guion
+C 0x96a3 toca al jugador, con el tamano de su guion
+C 0x96a6 no: adelante, a 0x96AD: se anima con lo que dice su guion
+C 0x96a8 saca HL, que se guardo antes de llegar aqui
+C 0x96a9 saca HL, que se guardo antes de llegar aqui
+C 0x96aa el jugador muere
 C 0x96ad se anima con lo que dice su guion
 C 0x96b0 no: adelante, a 0x96C3: bordes de la pantalla y suelo bajo los pies
 C 0x96b2 avanza, y dos veces mas en X
@@ -5211,11 +5285,11 @@ C 0x96e0 pone la marca: para borrar
 C 0x96e4 fin de g_murcielago
 C 0x96e5 su cuenta
 C 0x96e8 su cuenta: es cero?
-C 0x96e9 no: adelante, a 0x96F5: se anima, avanza y corrige la velocidad
+C 0x96e9 no: adelante, a 0x96F5: su cuenta, uno menos
 C 0x96eb velocidad en X hacia el jugador
 C 0x96ee velocidad en Y hacia el jugador
 C 0x96f1 su cuenta: 0x32
-C 0x96f5 se anima, avanza y corrige la velocidad
+C 0x96f5 atras, a 0x96AD: se anima con lo que dice su guion
 C 0x96f8 no: adelante, a 0x96FE: su cuenta:
 C 0x96fa su cuenta, uno menos
 C 0x96fd fin de g_murcielago
@@ -6972,6 +7046,9 @@ L 0x7c1d busca_marca_3
 L 0x7c38 busca_rotulo_1
 L 0x7c51 busca_rotulo_2
 L 0x7c59 busca_rotulo_3
+L 0x7c68 busca_objeto_1
+L 0x7c73 busca_objeto_2
+L 0x7c7b busca_objeto_3
 L 0x7cb6 rata_del_cubo_1
 L 0x7cbf rata_del_cubo_2
 L 0x7d3e t_rata_1
@@ -7177,6 +7254,8 @@ L 0x948e anima_guion_3
 L 0x94f3 apunta_x_1
 L 0x9506 apunta_y_1
 L 0x9537 g_apunta_1
+L 0x95b6 cae_y_choca_1
+L 0x960b p_espera_1
 L 0x9624 p_marea_1
 L 0x962d p_marea_2
 L 0x963b p_marea_3
@@ -7185,8 +7264,9 @@ L 0x965e p_marea_5
 L 0x9661 p_marea_6
 L 0x9683 p_marea_7
 L 0x9686 p_marea_8
-L 0x96c0 vuela_1
-L 0x96c3 vuela_2
+L 0x96ad vuela_1
+L 0x96c0 vuela_2
+L 0x96c3 vuela_3
 L 0x96db g_murcielago_1
 L 0x96e5 g_murcielago_2
 L 0x96f5 g_murcielago_3

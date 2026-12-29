@@ -39,6 +39,7 @@ L 0x7B64 toca_de_pie El jugador de pie: 26 puntos de alto y 16 de ancho
 L 0x7B95 se_tocan Acarreo si se cortan los dos rectangulos
 L 0x7BDD busca_tipo IY, la primera ficha del tipo A; acarreo si no hay
 L 0x7BFF busca_marca IY, la ficha que lleva A en +0x12
+L 0x7C5D busca_objeto IY, la ficha que lleva A en +0x12: quien ha tirado esto
 L 0x7C7F mata_jugador El jugador muere
 L 0x85ED mueve_fichas Llama a la rutina de cada ficha de la lista
 L 0x8641 salta_hl jp (hl)
@@ -88,7 +89,13 @@ L 0x94FA apunta_y Velocidad en Y hacia el jugador
 L 0x950C por_tres E = A x 3
 L 0x9513 g_apunta Tirador que apunta siempre
 L 0x9594 pon_guion Los dos punteros del guion que hay en IY+2
+L 0x95AB cae_y_choca Lo tirado: mata si toca, y cae cada vez mas deprisa hasta dar en algo
+L 0x95CF se_acaba_lo_tirado Lo borra, y resta uno de lo que tiene en el aire quien lo tiro
+L 0x95E6 p_vuela Lo que tira un personaje: vuela hasta que da en algo
+L 0x95ED p_cae Lo mismo, pero al dar en algo se vuelve salpicadura
+L 0x95FF p_espera Se queda quieto y sale volando cuando dice el azar
 L 0x961A p_marea Proyectil que cae y marea
+L 0x96A3 vuela Mata si toca; si no, avanza tres veces y corrige la caida
 L 0x96CC g_murcielago Va hacia el jugador y se vuelve al chocar
 L 0x975D enciende_musica Empieza a tocar en la interrupcion
 L 0x9776 calla Los tres canales, en silencio
@@ -780,7 +787,6 @@ L 0x93E6 lee_sitio DE y HL, la X y la Y de la ficha; Z si mira a la derecha
 L 0x9495 anima_guion_2 Se anima con las otras posturas de su guion
 L 0x94D2 dado_por_guion Acarreo si le da el ladrillo, con el tamano de su guion
 L 0x9695 lee_del_guion HL, los dos bytes del guion en el sitio E
-L 0x96AD vuela Se anima, avanza y corrige la velocidad
 L 0x9715 mira_lados Pared a la izquierda y a la derecha, a todo lo alto de la figura
 L 0x974B mira_columna Acarreo si hay pared en las B filas de esa columna
 L 0x97AA a_decimal HL en cinco cifras, en 0xB142
@@ -1188,15 +1194,12 @@ D 0x785D 0x787E restos_anima Codigo que nadie llama: otra forma de animar, que s
 D 0x790D 0x7914 restos_por_16 Codigo que nadie llama: multiplica por 16
 D 0x7AC0 0x7ADD restos_entrada Codigo que nadie llama: guarda y repone la entrada con cinco bytes mas
 D 0x7B12 0x7B33 restos_agachado Codigo que nadie llama: mirar si algo toca a Goody dos filas mas abajo
-D 0x7C5D 0x7C7F restos_marca Codigo que nadie llama: busca la ficha que lleva A en +0x12
 D 0x80B3 0x80BF angulos_camara Velocidad en X y en Y del disparo de la camara, segun a donde apunta
 D 0x9028 0x9040 ordenes_musica La rutina de cada orden de la partitura
 D 0x9040 0x9041 envolvente_quieta Una envolvente que no hace nada
 D 0x93CD 0x93DA restos_posicion Codigo que nadie llama: guarda DE y HL en la posicion de la ficha
 D 0x93F7 0x940B restos_velocidad Codigo que nadie llama: mas y menos velocidad en X
 D 0x94BB 0x94D2 restos_guion Codigo que nadie llama: el guion que sigue segun la cuenta
-D 0x95AB 0x961A restos_personajes Codigo que nadie llama: tres movimientos que ningun guion pide
-D 0x96A3 0x96AD restos_toque Codigo que nadie llama: solo lo usaba el movimiento de antes
 D 0x975B 0x975D silencio Una partitura vacia
 D 0x976C 0x9776 restos_musica Codigo que nadie llama: calla y borra el aviso de segundo
 D 0x98A3 0x9925 texto_titulo El titulo: GOODY y las teclas

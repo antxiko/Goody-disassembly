@@ -27,7 +27,6 @@ The tape that was sold is laid out differently, in two big chunks. There is also
 - **Another computer's keys.** The title says `BS.... DEL` and `STOP... CTRL`. The ones on the right match **the Amstrad's keys**: there, according to the instructions of the time, DEL goes back to the title and CTRL pauses.
 - **A room nobody sees.** Room 81 is a shaft with a lift and a policeman. No exit leads to it.
 - **Four sound effects** that never play. You can hear them in [The sound](THE-SOUND.html).
-- **Three characters never used.** At 0x95AB there are three ways of moving that nobody uses.
 
 ## Details
 
@@ -39,4 +38,4 @@ The tape that was sold is laid out differently, in two big chunks. There is also
 
 - Opera Soft's tape and the *Opera Storys 1* one carry the same game. One of the copies around has a single different byte.
 - On two Italian compilations it appears under other names. One of them is *Il Ladrone* (The Thief).
-- There is an MSX2 version on disk. It is not covered here.
+- The 1988 MSX2 version, on disk and in 256 colours, has [its own site](https://antxiko.github.io/GoodyMSX2-disassembly/).

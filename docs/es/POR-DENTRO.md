@@ -6,9 +6,9 @@
 |---|---|
 | Volcado | sha1 `6e5827da71e9496a2b4366d150cd0741d4de9bf1` |
 | Bytes en los listados | 49.664 |
-| Código | 14.138 bytes |
-| Datos, todos con nombre | 35.526 bytes |
-| Instrucciones | 6.670, comentadas 6.670: el 100,0 % |
+| Código | 14.293 bytes |
+| Datos, todos con nombre | 35.371 bytes |
+| Instrucciones | 6.741, comentadas 6.741: el 100,0 % |
 
 Reensamblados, los tres listados dan **la cinta original byte a byte**.
 

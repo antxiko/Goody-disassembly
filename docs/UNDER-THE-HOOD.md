@@ -6,9 +6,9 @@
 |---|---|
 | Dump | sha1 `6e5827da71e9496a2b4366d150cd0741d4de9bf1` |
 | Bytes in the listings | 49,664 |
-| Code | 14,138 bytes |
-| Data, all of it named | 35,526 bytes |
-| Instructions | 6,670, commented 6,670: 100.0% |
+| Code | 14,293 bytes |
+| Data, all of it named | 35,371 bytes |
+| Instructions | 6,741, commented 6,741: 100.0% |
 
 Reassembled, the three listings give **the original tape byte for byte**.
 

@@ -27,7 +27,6 @@ La cinta que se vendió va de otra manera, en dos trozos grandes. En el cargador
 - **Teclas de otro ordenador.** El título dice `BS.... DEL` y `STOP... CTRL`. Lo de la derecha coincide con **las teclas del Amstrad**: allí, según las instrucciones de la época, se vuelve al título con DEL y se para con CTRL.
 - **Una sala que no se ve.** La 81 es un pozo con montacargas y un policía. Ninguna salida lleva a ella.
 - **Cuatro efectos de sonido** que no suenan nunca. Se pueden oír en [El sonido](EL-SONIDO.html).
-- **Tres personajes sin estrenar.** En 0x95AB hay tres maneras de moverse que no usa nadie.
 
 ## Detalles
 
@@ -39,4 +38,4 @@ La cinta que se vendió va de otra manera, en dos trozos grandes. En el cargador
 
 - La cinta de Opera Soft y la de *Opera Storys 1* llevan el mismo juego. Una de las copias que hay tiene un byte distinto.
 - En dos recopilatorios italianos sale con otros nombres. Uno es *Il Ladrone*.
-- Hay una versión para MSX2 en disco. No está aquí.
+- La versión para MSX2, de 1988, en disco y con 256 colores, tiene [su propia web](https://antxiko.github.io/GoodyMSX2-disassembly/es/).

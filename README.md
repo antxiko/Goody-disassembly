@@ -4,8 +4,8 @@
 
 The commented disassembly of **Goody** (Opera Soft, 1987) for the MSX, a tape.
 
-- **100 %** of the binary explained: 14,138 bytes of code and 35,526 of named data; not one byte unassigned.
-- **100.0 %** of the instructions commented, 798 routines and labels.
+- **100 %** of the binary explained: 14,293 bytes of code and 35,371 of named data; not one byte unassigned.
+- **100.0 %** of the instructions commented, 810 routines and labels.
 - The listing reassembles into the dump **byte for byte** (`make verify`).
 - The whole map, with the safe's twelve digits, the money, the beers and the doors: [THE MAP](docs/THE-MAP.md).
 - The fifteen-life cheat, the digit that does not exist and the Opera program left behind on the tape: [SECRETS AND BUGS](docs/SECRETS-AND-BUGS.md).

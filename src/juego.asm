@@ -3995,7 +3995,7 @@ DATA_restos_agachado:
 	defb 0c9h	; 7b32
 
 ; ======================================================================
-; CODIGO 0x7b33..0x7c5d  (298 bytes)
+; CODIGO 0x7b33..0x80b3  (1408 bytes)
 ; ======================================================================
 
 
@@ -4174,21 +4174,29 @@ busca_rotulo_3:
 	pop bc			;7c5a   ; saca BC, que se guardo antes de llegar aqui
 	or a			;7c5b   ; sin acarreo; Z si A es cero
 	ret			;7c5c   ; fin de busca_rotulo
-
-; ----------------------------------------------------------------------
-; DATOS restos_marca: Codigo que nadie llama: busca la ficha que lleva A en
-;   +0x12
-;   0x7c5d..0x7c7f  (34 bytes)
-DATA_restos_marca:
-	defb 0c5h,0d5h,006h,00ch,011h,023h,000h,0fdh,021h,062h,0afh,0fdh,0cbh,000h,07eh,028h	; 7c5d  .....#..!b....~(
-	defb 005h,0fdh,0beh,012h,028h,008h,0fdh,019h,010h,0f1h,037h,0d1h,0c1h,0c9h,0d1h,0c1h	; 7c6d  ....(.....7.....
-	defb 0b7h,0c9h	; 7c7d
-
-; ======================================================================
-; CODIGO 0x7c7f..0x80b3  (1076 bytes)
-; ======================================================================
-
-
+busca_objeto:		; IY, la ficha que lleva A en +0x12: quien ha tirado esto
+	push bc			;7c5d   ; guarda BC: el bucle lo gasta
+	push de			;7c5e   ; guarda DE: el bucle lo gasta
+	ld b,00ch		;7c5f   ; 12 vueltas
+	ld de,00023h		;7c61   ; 35: lo que ocupa una ficha
+	ld iy,0af62h		;7c64   ; la ficha del jugador
+busca_objeto_1:
+	bit 7,(iy+000h)		;7c68   ; viva?
+	jr z,busca_objeto_2		;7c6c   ; no: adelante, a 0x7C73
+	cp (iy+012h)		;7c6e   ; su objeto, o cuenta
+	jr z,busca_objeto_3		;7c71   ; si: adelante, a 0x7C7B
+busca_objeto_2:
+	add iy,de		;7c73   ; IY, 35 mas: a lo que sigue
+	djnz busca_objeto_1		;7c75   ; repite desde 0x7C68, 12 vueltas: viva
+	scf			;7c77   ; acarreo: busca_objeto dice que no
+	pop de			;7c78   ; DE otra vez, como en 0x7C5E
+	pop bc			;7c79   ; BC otra vez, como en 0x7C5D
+	ret			;7c7a   ; fin de busca_objeto
+busca_objeto_3:
+	pop de			;7c7b   ; saca DE, que se guardo antes de llegar aqui
+	pop bc			;7c7c   ; saca BC, que se guardo antes de llegar aqui
+	or a			;7c7d   ; sin acarreo; Z si A es cero
+	ret			;7c7e   ; fin de busca_objeto
 mata_jugador:		; El jugador muere
 	ld a,(0aee6h)		;7c7f   ; si esta a salvo
 	bit 3,a		;7c82   ; a salvo?
@@ -7353,7 +7361,7 @@ DATA_restos_guion:
 	defb 0fdh,021h,000h,000h,0fdh,019h,0c9h	; 94cb
 
 ; ======================================================================
-; CODIGO 0x94d2..0x95ab  (217 bytes)
+; CODIGO 0x94d2..0x975b  (649 bytes)
 ; ======================================================================
 
 
@@ -7455,25 +7463,60 @@ pon_guion:		; Los dos punteros del guion que hay en IY+2
 	adc a,000h		;95a5   ; el guion, byte alto + 0, con el acarreo
 	ld (ix+01fh),a		;95a7   ; guarda tramos de su guion, byte alto
 	ret			;95aa   ; fin de pon_guion
-
-; ----------------------------------------------------------------------
-; DATOS restos_personajes: Codigo que nadie llama: tres movimientos que ningun
-;   guion pide
-;   0x95ab..0x961a  (111 bytes)
-DATA_restos_personajes:
-	defb 0cdh,0a2h,094h,030h,006h,0e1h,0cdh,07fh,07ch,018h,019h,0cdh,07fh,094h,0d0h,0cdh	; 95ab  ...0....|.......
-	defb 00bh,094h,0cdh,01fh,094h,0cdh,0f8h,072h,0ddh,07eh,001h,0e6h,0b0h,020h,005h,0ddh	; 95bb  .......r.~... ..
-	defb 0cbh,011h,076h,0c8h,0cdh,0c1h,079h,0ddh,0cbh,000h,0e6h,0ddh,07eh,002h,0cdh,05dh	; 95cb  ..v...y.....~..]
-	defb 07ch,0d8h,0fdh,07eh,002h,0b7h,0c8h,0fdh,035h,002h,0c9h,0cdh,0a3h,096h,0c2h,0cfh	; 95db  |..~....5.......
-	defb 095h,0c9h,0cdh,0abh,095h,0ddh,0cbh,000h,066h,0c8h,0ddh,0cbh,000h,0a6h,03eh,01bh	; 95eb  ........f.....>.
-	defb 0ddh,077h,00fh,0c9h,0ddh,0cbh,001h,046h,028h,006h,0cdh,0a3h,096h,020h,0c5h,0c9h	; 95fb  .w.....F(.... ..
-	defb 0cdh,07fh,094h,0d0h,0cdh,0d3h,078h,0feh,003h,0d0h,0ddh,0cbh,001h,0c6h,0c9h	; 960b  ......x........
-
-; ======================================================================
-; CODIGO 0x961a..0x96a3  (137 bytes)
-; ======================================================================
-
-
+cae_y_choca:		; Lo tirado: mata si toca, y cae cada vez mas deprisa hasta dar en algo
+	call toca_por_guion		;95ab   ; toca al jugador, con el tamano de su guion
+	jr nc,cae_y_choca_1		;95ae   ; no: adelante, a 0x95B6: se anima con lo que dice su guion
+	pop hl			;95b0   ; saca HL, que se guardo antes de llegar aqui
+	call mata_jugador		;95b1   ; el jugador muere
+	jr se_acaba_lo_tirado		;95b4   ; lo borra, y resta uno de lo que tiene en el aire quien lo tiro
+cae_y_choca_1:
+	call anima_guion		;95b6   ; se anima con lo que dice su guion
+	ret nc			;95b9   ; sale de cae_y_choca si anima_guion vuelve con NC
+	call cae_mas		;95ba   ; mas velocidad hacia abajo
+	call avanza_doble		;95bd   ; avanza, y otra vez en X
+	call mira_suelo		;95c0   ; bordes de la pantalla y suelo bajo los pies
+	ld a,(ix+001h)		;95c3   ; que bordes toca
+	and 0b0h		;95c6   ; que bordes toca: solo los bits de 0xB0
+	jr nz,se_acaba_lo_tirado		;95c8   ; no: lo borra, y resta uno de lo que tiene en el aire quien lo tiro
+	bit 6,(ix+011h)		;95ca   ; suelo debajo?
+	ret z			;95ce   ; no: sale de cae_y_choca
+se_acaba_lo_tirado:		; Lo borra, y resta uno de lo que tiene en el aire quien lo tiro
+	call vuelve_atras		;95cf   ; la posicion anterior vuelve a ser la nueva
+	set 4,(ix+000h)		;95d2   ; pone la marca: para borrar
+	ld a,(ix+002h)		;95d6   ; su cuenta
+	call busca_objeto		;95d9   ; IY, la ficha que lleva A en +0x12
+	ret c			;95dc   ; sale de se_acaba_lo_tirado si busca_objeto vuelve con C
+	ld a,(iy+002h)		;95dd   ; su cuenta
+	or a			;95e0   ; su cuenta: es cero?
+	ret z			;95e1   ; sale de se_acaba_lo_tirado si es cero: su cuenta
+	dec (iy+002h)		;95e2   ; su cuenta, uno menos
+	ret			;95e5   ; fin de se_acaba_lo_tirado
+p_vuela:		; Lo que tira un personaje: vuela hasta que da en algo
+	call vuela		;95e6   ; mata si toca
+	jp nz,se_acaba_lo_tirado		;95e9   ; no: lo borra, y resta uno de lo que tiene en el aire quien lo tiro
+	ret			;95ec   ; fin de p_vuela
+p_cae:		; Lo mismo, pero al dar en algo se vuelve salpicadura
+	call cae_y_choca		;95ed   ; lo tirado
+	bit 4,(ix+000h)		;95f0   ; para borrar?
+	ret z			;95f4   ; no: sale de p_cae
+	res 4,(ix+000h)		;95f5   ; quita la marca: para borrar
+	ld a,01bh		;95f9   ; 0x1B, para tipo
+	ld (ix+00fh),a		;95fb   ; guarda tipo
+	ret			;95fe   ; fin de p_cae
+p_espera:		; Se queda quieto y sale volando cuando dice el azar
+	bit 0,(ix+001h)		;95ff   ; quieto?
+	jr z,p_espera_1		;9603   ; no: adelante, a 0x960B: se anima con lo que dice su guion
+	call vuela		;9605   ; mata si toca
+	jr nz,se_acaba_lo_tirado		;9608   ; no: lo borra, y resta uno de lo que tiene en el aire quien lo tiro
+	ret			;960a   ; fin de p_espera
+p_espera_1:
+	call anima_guion		;960b   ; se anima con lo que dice su guion
+	ret nc			;960e   ; sale de p_espera si anima_guion vuelve con NC
+	call azar		;960f   ; un numero al azar en A
+	cp 003h		;9612   ; numero al azar: 3?
+	ret nc			;9614   ; sale de p_espera si es mayor o igual (un numero al azar en A)
+	set 0,(ix+001h)		;9615   ; pone la marca: quieto
+	ret			;9619   ; fin de p_espera
 p_marea:		; Proyectil que cae y marea
 	call dado_por_guion		;961a   ; acarreo si le da el ladrillo, con el tamano de su guion
 	jr nc,p_marea_1		;961d   ; no: adelante, a 0x9624: toca al jugador, con el tamano de su guion
@@ -7546,30 +7589,23 @@ lee_del_guion:		; HL, los dos bytes del guion en el sitio E
 	ld h,(hl)			;96a0   ; la velocidad en Y
 	ld l,a			;96a1   ; la velocidad en X
 	ret			;96a2   ; fin de lee_del_guion
-
-; ----------------------------------------------------------------------
-; DATOS restos_toque: Codigo que nadie llama: solo lo usaba el movimiento de
-;   antes
-;   0x96a3..0x96ad  (10 bytes)
-DATA_restos_toque:
-	defb 0cdh,0a2h,094h,030h,005h,0e1h,0e1h,0c3h,07fh,07ch	; 96a3  ...0.....|
-
-; ======================================================================
-; CODIGO 0x96ad..0x975b  (174 bytes)
-; ======================================================================
-
-
-vuela:		; Se anima, avanza y corrige la velocidad
+vuela:		; Mata si toca; si no, avanza tres veces y corrige la caida
+	call toca_por_guion		;96a3   ; toca al jugador, con el tamano de su guion
+	jr nc,vuela_1		;96a6   ; no: adelante, a 0x96AD: se anima con lo que dice su guion
+	pop hl			;96a8   ; saca HL, que se guardo antes de llegar aqui
+	pop hl			;96a9   ; saca HL, que se guardo antes de llegar aqui
+	jp mata_jugador		;96aa   ; el jugador muere
+vuela_1:
 	call anima_guion		;96ad   ; se anima con lo que dice su guion
-	jr nc,vuela_2		;96b0   ; no: adelante, a 0x96C3: bordes de la pantalla y suelo bajo los pies
+	jr nc,vuela_3		;96b0   ; no: adelante, a 0x96C3: bordes de la pantalla y suelo bajo los pies
 	call avanza_triple		;96b2   ; avanza, y dos veces mas en X
 	bit 7,(ix+014h)		;96b5   ; sube o baja?
-	jr nz,vuela_1		;96b9   ; si: adelante, a 0x96C0: mas velocidad hacia arriba
+	jr nz,vuela_2		;96b9   ; si: adelante, a 0x96C0: mas velocidad hacia arriba
 	call cae_mas		;96bb   ; mas velocidad hacia abajo
-	jr vuela_2		;96be   ; adelante, a 0x96C3: bordes de la pantalla y suelo bajo los pies
-vuela_1:
-	call sube_mas		;96c0   ; mas velocidad hacia arriba
+	jr vuela_3		;96be   ; adelante, a 0x96C3: bordes de la pantalla y suelo bajo los pies
 vuela_2:
+	call sube_mas		;96c0   ; mas velocidad hacia arriba
+vuela_3:
 	call mira_suelo		;96c3   ; bordes de la pantalla y suelo bajo los pies
 	ld a,(ix+001h)		;96c6   ; que bordes toca
 	and 0f0h		;96c9   ; que bordes toca: solo los bits de 0xF0
@@ -7589,12 +7625,12 @@ g_murcielago_1:
 g_murcielago_2:
 	ld a,(ix+002h)		;96e5   ; su cuenta
 	or a			;96e8   ; su cuenta: es cero?
-	jr nz,g_murcielago_3		;96e9   ; no: adelante, a 0x96F5: se anima, avanza y corrige la velocidad
+	jr nz,g_murcielago_3		;96e9   ; no: adelante, a 0x96F5: su cuenta, uno menos
 	call apunta_x		;96eb   ; velocidad en X hacia el jugador
 	call apunta_y		;96ee   ; velocidad en Y hacia el jugador
 	ld (ix+002h),032h		;96f1   ; su cuenta: 0x32
 g_murcielago_3:
-	call vuela		;96f5   ; se anima, avanza y corrige la velocidad
+	call vuela_1		;96f5   ; atras, a 0x96AD: se anima con lo que dice su guion
 	jr nz,g_murcielago_4		;96f8   ; no: adelante, a 0x96FE: su cuenta:
 	dec (ix+002h)		;96fa   ; su cuenta, uno menos
 	ret			;96fd   ; fin de g_murcielago
